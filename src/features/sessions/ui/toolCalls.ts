@@ -87,7 +87,7 @@ function pretty(input: Record<string, unknown> | undefined, detail: string): str
 /**
  * ### describeTool
  *
- * Turns a recorded tool call (Claude or Codex naming) into what a
+ * Turns a recorded tool call (in any backend's naming) into what a
  * person reads: "Read src/features/sessions/model/Agent.ts", "Run pnpm test", "Slack · send
  * message #general".
  *
@@ -156,9 +156,38 @@ export function describeTool(name: string, detail: string, workingDirectory: str
       return { ...base, icon: Globe, verb: t("sessions.tool.fetch"), target: str(input, "url") ?? "", code: true };
     case "patch":
       return { ...base, icon: FilePen, verb: t("sessions.tool.editFiles"), target: detail, code: true };
+    // The Antigravity CLI's tools (Gemini), whose inputs are capitalised.
+    case "read_file": {
+      const from = typeof input?.StartLine === "number" ? input.StartLine : undefined;
+      const to = typeof input?.EndLine === "number" ? input.EndLine : undefined;
+      return { ...base, icon: FileText, verb: t("sessions.tool.read"), target: rel(str(input, "Path") ?? ""), code: true, note: from === undefined || to === undefined ? undefined : t("sessions.tool.lines", { from, to }) };
+    }
+    case "write_file": {
+      const content = str(input, "Content") ?? "";
+      return { ...base, icon: FilePlus, verb: t("sessions.tool.write"), target: rel(str(input, "Path") ?? ""), code: true, note: t("sessions.tool.lineCount", { count: lineCount(content) }), input: content === "" ? undefined : content };
+    }
+    case "edit_file": {
+      const before = str(input, "Target");
+      const after = str(input, "Replacement");
+      const single = before !== undefined && after !== undefined;
+      return {
+        ...base,
+        icon: FilePen,
+        verb: t("sessions.tool.edit"),
+        target: rel(str(input, "Path") ?? ""),
+        code: true,
+        note: single ? `+${lineCount(after)} −${lineCount(before)}` : undefined,
+        diff: single ? { before, after } : undefined,
+        input: single ? undefined : pretty(input, detail),
+      };
+    }
+    case "run_command":
+      return { ...base, icon: SquareTerminal, verb: t("sessions.tool.run"), target: str(input, "CommandLine") ?? detail, code: true, note: str(input, "toolSummary") };
+    case "search_web":
+      return { ...base, icon: Globe, verb: t("sessions.tool.searchWeb"), target: str(input, "query") ?? detail };
   }
 
-  // MCP tools: Claude names them `mcp__<server>__<tool>`, Codex `<server>.<tool>`.
+  // MCP tools: Claude's and Gemini's are recorded as `mcp__<server>__<tool>`, Codex's as `<server>.<tool>`.
   const claudeMcp = /^mcp__(.+?)__(.+)$/.exec(name);
   const dotted = claudeMcp === null ? /^([\w-]+)\.([\w-]+)$/.exec(name) : null;
   const match = claudeMcp ?? dotted;

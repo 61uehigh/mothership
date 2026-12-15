@@ -22,7 +22,7 @@ describe("pickLead", () => {
   });
 
   it("keeps the saved lead when nothing is ready, so the picker can say why", () => {
-    expect(pickLead(codex, { claude: false, codex: false })).toEqual(codex);
+    expect(pickLead(codex, { claude: false, codex: false, gemini: false })).toEqual(codex);
   });
 });
 

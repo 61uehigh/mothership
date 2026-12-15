@@ -1,4 +1,4 @@
-import { claudeCommand, codexCommand } from "@/platform/agentBinaries";
+import { agyCommand, claudeCommand, codexCommand } from "@/platform/agentBinaries";
 import { openInTerminal, startDockerDesktop } from "@/platform/desktop/desktop";
 import type { SetupAction } from "@/features/settings/model/Settings";
 
@@ -11,6 +11,7 @@ import type { SetupAction } from "@/features/settings/model/Settings";
 export const SETUP_COMMANDS: Record<SetupAction, () => Promise<void>> = {
   "claude-login": () => openInTerminal([claudeCommand(), "auth", "login"]),
   "codex-login": () => openInTerminal([codexCommand(), "login"]),
+  "gemini-login": () => openInTerminal([agyCommand(), "login"]),
   "gh-login": () => openInTerminal(["gh", "auth", "login"]),
   "docker-start": () => startDockerDesktop(),
 };

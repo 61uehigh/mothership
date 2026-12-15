@@ -9,13 +9,15 @@ import { FIELD_CLASS } from "@/ui/fields";
 import { SegmentedControl } from "@/ui/SegmentedControl";
 import { SELECTED_SEGMENT, UNSELECTED_SEGMENT } from "@/ui/selection";
 
+const DEFAULT_MODEL_LABEL = { claude: "sessions.lead.defaultModel", codex: "sessions.lead.defaultModelCodex", gemini: "sessions.lead.defaultModelGemini" } as const satisfies Record<AgentKind, string>;
+
 const isEffort = (value: string): value is Effort => EFFORTS.some((effort) => effort === value);
 
 /**
  * ### LeadPicker
  *
  * Who runs a session, on the face of the New session dialog and in a team's
- * settings: Claude or Codex, its model, and its effort. A backend that isn't ready is shown disabled with the reason and a
+ * settings: the backend, its model, and its effort. A backend that isn't ready is shown disabled with the reason and a
  * way to Settings → Agents; what a non-Claude lead can't do is listed under it.
  *
  * @param lead - Whether the session is a lead (the lead role or none); else the picker is for the role's agent, and the lead's limits are not listed.
@@ -69,7 +71,7 @@ export function LeadPicker({
           value={value.model ?? ""}
           onChange={(e) => onChange({ ...value, model: e.target.value === "" ? undefined : e.target.value })}
         >
-          <option value="">{value.provider === "codex" ? t("sessions.lead.defaultModelCodex") : t("sessions.lead.defaultModel")}</option>
+          <option value="">{t(DEFAULT_MODEL_LABEL[value.provider])}</option>
           {models.map((m) => (
             <option key={m.id} value={m.id}>
               {m.label}

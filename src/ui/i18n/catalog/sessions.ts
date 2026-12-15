@@ -217,6 +217,7 @@ export const sessionsEn = {
   // Lead picker
   "sessions.lead.notReadyTitle": "Not ready: {detail}",
   "sessions.lead.defaultModelCodex": "Default model (Codex config)",
+  "sessions.lead.defaultModelGemini": "Default model (Antigravity settings)",
   "sessions.lead.defaultModel": "Default model",
   "sessions.lead.effort": "Effort",
   "sessions.lead.defaultEffort": "Default effort",
@@ -592,6 +593,7 @@ export const sessionsKo: Record<keyof typeof sessionsEn, string> = {
   // Lead picker
   "sessions.lead.notReadyTitle": "준비 안 됨: {detail}",
   "sessions.lead.defaultModelCodex": "기본 모델 (Codex 설정)",
+  "sessions.lead.defaultModelGemini": "기본 모델 (Antigravity 설정)",
   "sessions.lead.defaultModel": "기본 모델",
   "sessions.lead.effort": "추론 강도",
   "sessions.lead.defaultEffort": "기본 추론 강도",

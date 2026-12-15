@@ -17,6 +17,11 @@ import { AGENT_KIND_LABELS, AGENT_KINDS, EFFORTS, type AgentKind, type Effort } 
 import { leadDefaults, leadLimits, modelChoices, sameLead, type LeadChoice, type LeadOptions } from "@/features/sessions/model/Lead";
 
 /** A select of the default-lead row: one fixed height with the provider switch, and a filled background so the native control and its menu follow the theme. */
+/** Google's own installer for the Antigravity CLI (https://antigravity.google/docs/getting-started); shown to copy, never run from here. */
+const AGY_INSTALL_COMMAND = "curl -fsSL https://antigravity.google/cli/install.sh | bash";
+
+const DEFAULT_MODEL_LABEL = { claude: "settings.agents.defaultModel", codex: "settings.agents.defaultModelCodex", gemini: "settings.agents.defaultModelGemini" } as const satisfies Record<AgentKind, string>;
+
 const LEAD_SELECT = "h-7 rounded-md border border-zinc-300 bg-white px-2 text-xs dark:border-zinc-700 dark:bg-zinc-900";
 
 const isEffort = (value: string): value is Effort => EFFORTS.some((effort) => effort === value);
@@ -119,7 +124,7 @@ function LeadForm({ view, saved, onSave }: { view: SettingsView; saved: LeadChoi
           value={lead.model ?? ""}
           onChange={(e) => setLead({ ...lead, model: e.target.value === "" ? undefined : e.target.value })}
         >
-          <option value="">{lead.provider === "codex" ? t("settings.agents.defaultModelCodex") : t("settings.agents.defaultModel")}</option>
+          <option value="">{t(DEFAULT_MODEL_LABEL[lead.provider])}</option>
           {modelChoices(lead.provider, options, lead.model).map((m) => (
             <option key={m.id} value={m.id}>
               {m.label}
@@ -211,6 +216,17 @@ export function AgentsPage({ view, send, saveSecret, recheck }: SettingsPageCont
             placeholder="sk-…"
             onSave={(v) => saveSecret("OPENAI_API_KEY", v)}
           />
+        </AccountCard>
+        <AccountCard label="Google" agents={[{ kind: "gemini", check: view.agents.gemini }]}>
+          {view.agents.gemini.reason === "not-installed" ? (
+            <p className="text-xs text-zinc-500">
+              {t("settings.agents.installAgy")} <code className="select-all rounded bg-zinc-100 px-1 py-0.5 font-mono text-[11px] dark:bg-zinc-800">{AGY_INSTALL_COMMAND}</code>
+            </p>
+          ) : (
+            <div>
+              <SetupButton action="gemini-login" label={view.agents.gemini.ready ? t("settings.agents.switchAccount") : t("settings.agents.loginGoogle")} primary={!view.agents.gemini.ready} />
+            </div>
+          )}
         </AccountCard>
       </PageSection>
       <PageSection

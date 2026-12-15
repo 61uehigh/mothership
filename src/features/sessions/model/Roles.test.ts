@@ -4,6 +4,7 @@ import { providerRefusal, rolesConfigSchema, rolesForAgents, type ProviderReadin
 const readiness: ProviderReadiness = {
   claude: { ready: true, reason: "login" },
   codex: { ready: false, reason: "not-logged-in", fix: "login" },
+  gemini: { ready: false, reason: "not-installed", fix: "install" },
 };
 
 describe("providerRefusal", () => {
@@ -19,7 +20,8 @@ describe("providerRefusal", () => {
   });
 
   it("tells the agent to ask the human when nothing can run", () => {
-    const none: ProviderReadiness = { claude: { ready: false, reason: "not-logged-in" }, codex: { ready: false, reason: "not-logged-in" } };
+    const none: ProviderReadiness = { claude: { ready: false, reason: "not-logged-in" }, codex: { ready: false, reason: "not-logged-in" }, gemini: { ready: false, reason: "not-installed" } };
+    expect(providerRefusal("gemini", none)).toContain("Gemini agents can't run here: The CLI that runs Gemini agents is not installed.");
     expect(providerRefusal("codex", none)).toContain("No backend is set up, so ask the human.");
   });
 });

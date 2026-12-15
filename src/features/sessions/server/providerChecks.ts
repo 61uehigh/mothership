@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { z } from "zod";
 import type { CheckResult } from "@/features/settings/model/Settings";
+import { geminiCheck } from "@/features/sessions/server/geminiCli";
 import { askClaudeJson } from "@/platform/askClaude";
 import { claudeAuthFailedAt } from "@/platform/claudeLogin";
 import { hasEnvSecret } from "@/platform/envSecret";
@@ -61,7 +62,7 @@ async function codexCheck(): Promise<CheckResult> {
  *
  * @returns Whether each agent provider can run.
  */
-export async function checkProviders(): Promise<{ claude: CheckResult; codex: CheckResult }> {
-  const [claude, codex] = await Promise.all([claudeCheck(), codexCheck()]);
-  return { claude, codex };
+export async function checkProviders(): Promise<{ claude: CheckResult; codex: CheckResult; gemini: CheckResult }> {
+  const [claude, codex, gemini] = await Promise.all([claudeCheck(), codexCheck(), geminiCheck()]);
+  return { claude, codex, gemini };
 }

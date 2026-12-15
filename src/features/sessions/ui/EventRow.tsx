@@ -21,7 +21,7 @@ function turnFailureText(t: Translate, failure: TurnFailure): string {
 /**
  * What a finished turn used: its cost when you pay per token (an API key), else
  * its tokens, since a Claude login's cost is only an estimate. The other figures
- * are in the tooltip.
+ * are in the tooltip. A turn with no cost known (Gemini) shows no estimate.
  */
 function TurnUsageLabel({ usage }: { usage: TurnUsage }) {
   const t = useT();
@@ -35,7 +35,7 @@ function TurnUsageLabel({ usage }: { usage: TurnUsage }) {
   return usage.billing === "api" ? (
     <span title={breakdown}> · {dollars(usage.costUsd)}</span>
   ) : (
-    <span title={t("sessions.event.usageLoginTitle", { breakdown, cost: dollars(usage.costUsd) })}>
+    <span title={usage.costUsd === 0 ? breakdown : t("sessions.event.usageLoginTitle", { breakdown, cost: dollars(usage.costUsd) })}>
       {" "}
       {t("sessions.event.usageTokens", { input: tokens(input), output: tokens(usage.outputTokens), cached: tokens(usage.cacheReadTokens) })}
     </span>
@@ -83,7 +83,7 @@ export const EventRow = memo(function EventRow({ record }: { record: AgentEventR
     case "imported":
       return (
         <div className="text-[11px] text-amber-600 dark:text-amber-400">
-          {t(event.forked ? "sessions.event.importedForked" : "sessions.event.importedSameThread", { source: IMPORT_SOURCE_LABELS[event.from] })}
+          {t(event.forked ? "sessions.event.importedForked" : "sessions.event.importedSameThread", { source: { ...AGENT_KIND_LABELS, ...IMPORT_SOURCE_LABELS }[event.from] })}
         </div>
       );
     case "subagent":

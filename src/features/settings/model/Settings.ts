@@ -218,7 +218,7 @@ export type SettingsView = {
   setupNeeded: boolean;
   /** Set when a custom MCP config (e.g. demo mode) is in use; connection choices are then ignored. */
   customConfig: string | undefined;
-  agents: { claude: CheckResult; codex: CheckResult };
+  agents: { claude: CheckResult; codex: CheckResult; gemini: CheckResult };
   tools: { github: CheckResult; docker: CheckResult };
   connections: Array<ConnectionView>;
   /** The tools with their own Settings card rather than a `ConnectionView`. */
@@ -420,7 +420,7 @@ export type SettingsPatch = z.infer<typeof settingsPatchSchema>;
  * Setup steps Settings can ask the server to start, each a fixed command
  * there: the agents' and GitHub's logins, and starting Docker.
  */
-export const SETUP_ACTIONS = ["claude-login", "codex-login", "gh-login", "docker-start"] as const;
+export const SETUP_ACTIONS = ["claude-login", "codex-login", "gemini-login", "gh-login", "docker-start"] as const;
 
 /**
  * ### SetupAction

@@ -52,6 +52,8 @@ function whyNotReady(provider: AgentKind, check: CheckResult): string {
       return `The ${name} login${check.account === undefined ? "" : ` (${check.account})`} has expired; the human must log in again.`;
     case "not-logged-in":
       return `No ${name} login or API key is set up.`;
+    case "not-installed":
+      return `The CLI that runs ${name} agents is not installed.`;
     default:
       return check.error ?? `${name} is not set up.`;
   }

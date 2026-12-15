@@ -1,4 +1,5 @@
 import { existsSync, realpathSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { appPath } from "@/platform/paths";
 
@@ -103,5 +104,26 @@ export function codexCommand(): string {
       return codexBinaryCandidates(realpathSync(codexPackage), process.platform, process.arch, path.join).find((binary) => existsSync(binary));
     },
     "codex",
+  );
+}
+
+/**
+ * ### agyCommand
+ *
+ * The Antigravity CLI, which runs Gemini agents. It is installed by Google's
+ * own installer, not with the app, so it is looked for where that installer
+ * puts it: an app opened from the Finder does not have your shell's `PATH`.
+ *
+ * @returns `MOTHERSHIP_AGY_PATH` when set, else the installed binary, else `agy` on the `PATH`.
+ */
+export function agyCommand(): string {
+  return locate(
+    "MOTHERSHIP_AGY_PATH",
+    () => {
+      const installed =
+        process.platform === "win32" ? path.join(process.env.LOCALAPPDATA ?? path.join(homedir(), "AppData", "Local"), "agy", "bin", "agy.exe") : path.join(homedir(), ".local", "bin", "agy");
+      return existsSync(installed) ? installed : undefined;
+    },
+    "agy",
   );
 }
