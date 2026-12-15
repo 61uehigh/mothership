@@ -29,6 +29,7 @@ const agent: Agent = {
   stoppedByRestart: false,
   suggestion: undefined,
   origin: undefined,
+  teamId: undefined,
 };
 
 describe("toolAvailability", () => {

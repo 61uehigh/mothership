@@ -362,7 +362,7 @@ export class TurnScheduler {
     // Briefed until its first turn in mothership completes; an imported session
     // already has a provider session but has never had mothership's briefing.
     const briefed = agent.sessionRef !== undefined && store.events.lastDoneOutput(agent.id) !== undefined;
-    return briefed ? body : `${agentPreamble(agent, store.agents.get(agent.parentId ?? ""))}\n\n---\n\n${body}`;
+    return briefed ? body : `${agentPreamble(agent, store.agents.get(agent.parentId ?? ""), store.agents.briefing(agent.id))}\n\n---\n\n${body}`;
   }
 
   /**

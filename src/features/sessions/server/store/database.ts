@@ -59,6 +59,8 @@ const ADDED_COLUMNS: Record<string, Record<string, string>> = {
     stopped_by_restart: "INTEGER NOT NULL DEFAULT 0",
     suggestion: "TEXT",
     origin: "TEXT",
+    team_id: "TEXT",
+    briefing: "TEXT",
   },
   messages: { kind: "TEXT NOT NULL DEFAULT 'message'" },
   questions: { kind: "TEXT NOT NULL DEFAULT 'question'" },

@@ -82,6 +82,13 @@ export type Agent = {
   suggestion: string | undefined;
   /** Why mothership itself started the session, e.g. developer mode's feedback; `undefined` for sessions you or agents started. */
   origin: AgentOrigin | undefined;
+  /**
+   * The team this session works for, on the session a piece of the team's work
+   * started (its lead); `undefined` otherwise, sub-agents included: they are
+   * found through their lead. Sessions only carry the id; what a team is lives
+   * in the teams feature.
+   */
+  teamId: string | undefined;
 };
 
 /**

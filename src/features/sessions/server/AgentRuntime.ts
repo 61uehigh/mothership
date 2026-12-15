@@ -47,6 +47,14 @@ export type NewAgent = {
   allowGit?: boolean;
   /** See `Agent.origin`; `undefined` when omitted. */
   origin?: AgentOrigin;
+  /** See `Agent.teamId`; `undefined` when omitted. */
+  teamId?: string;
+  /**
+   * Text added to the agent's first-turn briefing under a heading of its own,
+   * e.g. what its team is for and what the team has learned. Stored with the
+   * session, so it is still there when the first turn starts after a restart.
+   */
+  briefing?: string;
 };
 
 /**
@@ -253,9 +261,10 @@ export class AgentRuntime {
       stoppedByRestart: false,
       suggestion: undefined,
       origin: input.origin,
+      teamId: input.teamId,
     };
     try {
-      this.#store.agents.insert(agent, randomBytes(24).toString("hex"));
+      this.#store.agents.insert(agent, randomBytes(24).toString("hex"), input.briefing?.trim() || undefined);
     } catch (error) {
       if (worktree !== undefined) await this.#worktrees.abandon(worktree);
       throw error;
@@ -395,6 +404,7 @@ export class AgentRuntime {
       stoppedByRestart: false,
       suggestion: undefined,
       origin: undefined,
+      teamId: undefined,
     };
     this.#store.agents.insert(agent, randomBytes(24).toString("hex"));
     const note: HistoryItem = { kind: "event", event: { type: "imported", from: session.provider, forked: AGENT_CAPABILITIES[session.provider].forksImports } };
@@ -575,7 +585,7 @@ export class AgentRuntime {
    */
   async spawn(
     parentId: string,
-    input: Omit<NewAgent, "parentId" | "initialMessage" | "repo" | "compareGroup">,
+    input: Omit<NewAgent, "parentId" | "initialMessage" | "repo" | "compareGroup" | "teamId" | "briefing">,
     task: string,
   ): Promise<Agent> {
     let depth = 0;
