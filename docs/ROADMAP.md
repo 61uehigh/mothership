@@ -110,7 +110,7 @@ The first of four phases in `docs/TEAMS.md` (teams, the secretary, team screens,
 - **Teams section** in the sidebar (above Sessions by default): team → pieces of work → sub-agents, with a summary on each team's row ("2 working, 1 needs you") and + to give it work. Sessions lists the sessions that belong to no team; archived work of any kind is restored or deleted from Sessions' Archived group.
 - **Agent graph as a tree with you at the top**: you → teams → each team's leads → their sub-agents (a lead of no team hangs off you), drawn as round nodes joined by lines instead of cards in columns. A node's ring shows its status and its icon colour the backend; hovering one shows the full card, clicking it opens the session (a team opens its settings). Messages travel along the lines as they are sent: purple for a message, green for a report or a finished turn coming back to you, amber for a question to you, each with the start of its text. The line above an agent that is working moves, and every line shows how many messages crossed it each way ("↓2 ↑1", with the latest text on hover). "Replay recent messages" sends the last dozen across again. The tree shrinks to fit the tab, and archived sessions are left out unless you ask for them. The layout, the path a message takes, and the counts are pure functions in `sessions/model/GraphTree.ts`; a node between you and the teams (`hubId`) is already supported for the secretary.
 - **Underneath**: `features/teams` holds the model (`Team`, `teamBriefing`, and the pure functions that derive a team's work and summary from the session list), `TeamStore`, and `TeamsService` (create, update, archive, give a team work), which starts sessions through a function the composition root passes in. Sessions know nothing about teams: a session carries a `teamId` and an optional briefing from whoever created it (`agents.team_id`, `agents.briefing`; an existing database gains both columns when it opens). `POST /api/teams/:id/assignments` gives a team work and refuses an archived or paused team.
-- **Not built yet**: a team tab with usage and a pause control (`paused` is stored and enforced, with no switch on screen), and deleting a team for good.
+- **Not built yet**: deleting a team for good.
 
 ## Phase 11: Secretary (done)
 The second phase in `docs/TEAMS.md`: one session you talk to, which gives your requests to teams.
@@ -123,7 +123,17 @@ The second phase in `docs/TEAMS.md`: one session you talk to, which gives your r
 - **New conversation** (the tab's header): the provider conversation is forgotten and the next turn starts from the briefing and `notes.md`; what was said stays above a line as history. It is also when a change in Settings → Agents → Secretary applies (backend, model, effort; Claude Sonnet until chosen) and "Ask me before giving work to a team" (off by default).
 - **Agent graph**: you → the secretary → teams → leads → their sub-agents.
 - **Underneath**: `features/teams` has `Secretary.ts` (the briefing, `teamToolRefusal`, `noteRefusal`, `teamListing`) and `SecretaryService` (make once, start afresh); sessions only know the origin, `AgentRuntime.startAfresh`, and the kept slot in `mayStartTurn`.
-- **Not built yet**: choosing the secretary's MCP servers, gathering several reports into one turn, and the team tab (phase 3).
+- **Not built yet**: choosing the secretary's MCP servers, and gathering several reports into one turn.
+
+## Phase 12: Team tab (done)
+The third phase in `docs/TEAMS.md`: one page per team.
+- **Team tab**: opened from the team's name in the Teams section (the arrow beside it now folds its work), from its node in the agent graph, and from its chip above the secretary's conversation. It shows the charter and settings in a line, the work, the notes, and the usage; the settings themselves are still changed in Settings → Workspace → Teams.
+- **Work in three groups**: in progress (someone is working, or a question waits for you), waiting for review (nobody is working and its worktree still holds changes; Review changes opens them), and done (everything else, archived work included). Each row shows the lead, how many sub-agents it has, and what the piece of work has used.
+- **Notes edited in place**: add, change, or delete a line; each change is saved at once. This is where you correct what leads wrote with `add_team_note`.
+- **Usage**: tokens, turns, and cost of the team's sessions, sub-agents included, for the last 7 days and ever. Under a subscription login the cost is an estimate at API prices and says so. It counts finished turns whose usage the provider reported; a deleted session's turns are gone.
+- **Pause** / **Take work again**: a paused team takes no new work, from you or the secretary; what is in progress goes on.
+- **Stop all**: stops every running turn of the team's sessions as one halt. Stopping them one by one would not halt a team, because a stopped sub-agent's report starts its lead again; here a session stopped together with its sender sends it no report (a report to the secretary still goes). It does not pause the team.
+- **Underneath**: `teamWork.ts` has `workStage`, `teamSessions`, and `teamUsage`; `GET /api/teams/[id]/usage` and `POST /api/teams/[id]/stop`; `TurnScheduler.stopAll`.
 
 ## Keyboard shortcuts
 
