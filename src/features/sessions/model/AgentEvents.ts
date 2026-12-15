@@ -6,7 +6,7 @@ import { z } from "zod";
  * Every execution backend an agent can run on. Adding a backend means adding
  * a name here and its adapter to `ADAPTERS` in `features/sessions/server/adapters/index.ts`.
  */
-export const AGENT_KINDS = ["claude", "codex"] as const;
+export const AGENT_KINDS = ["claude", "codex", "gemini"] as const;
 
 /**
  * ### AgentKind
@@ -20,7 +20,7 @@ export type AgentKind = (typeof AGENT_KINDS)[number];
  *
  * Each backend's name as the screens show it.
  */
-export const AGENT_KIND_LABELS: Record<AgentKind, string> = { claude: "Claude", codex: "Codex" };
+export const AGENT_KIND_LABELS: Record<AgentKind, string> = { claude: "Claude", codex: "Codex", gemini: "Gemini" };
 
 /**
  * ### AgentCapabilities
@@ -50,6 +50,8 @@ export type AgentCapabilities = {
 export const AGENT_CAPABILITIES: Record<AgentKind, AgentCapabilities> = {
   claude: { gitAccess: true, asksBeforePush: true, claudeConnectors: true, nativeSubagents: true, forksImports: true },
   codex: { gitAccess: true, asksBeforePush: false, claudeConnectors: false, nativeSubagents: false, forksImports: false },
+  // Starts with none: it was added to be the secretary, whose tools are MCP only.
+  gemini: { gitAccess: false, asksBeforePush: false, claudeConnectors: false, nativeSubagents: false, forksImports: false },
 };
 
 /**
@@ -78,6 +80,7 @@ export type UsageTotals = {
   outputTokens: number;
   cacheReadTokens: number;
   cacheWriteTokens: number;
+  /** `0` when the provider reports no cost and mothership has no price for it (Gemini). */
   costUsd: number;
   /** `subscription`: a Claude login, so the cost is only an estimate; `api`: an API key, billed at that cost. */
   billing: "subscription" | "api";
@@ -116,9 +119,9 @@ export type AgentEvent =
       /** The session's running totals after this turn, as the provider reports them (Claude only). */
       totals: UsageTotals | undefined;
       /**
-       * What this turn alone used: `totals` minus the previous turn's. Missing when
-       * unknown: other providers, older turns, or the first turn of a session
-       * resumed from outside mothership.
+       * What this turn alone used: as the adapter reports it (Gemini), else
+       * `totals` minus the previous turn's. Missing when unknown: Codex, older
+       * turns, or the first turn of a session resumed from outside mothership.
        */
       usage: TurnUsage | undefined;
     }

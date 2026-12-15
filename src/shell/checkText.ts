@@ -35,6 +35,17 @@ function codexText(t: Translate, check: CheckResult): string | undefined {
   }
 }
 
+function geminiText(t: Translate, check: CheckResult): string | undefined {
+  switch (check.reason) {
+    case "login":
+      return t("check.gemini.login");
+    case "not-logged-in":
+      return t("check.gemini.notLoggedIn");
+    case "not-installed":
+      return t("check.gemini.notInstalled");
+  }
+}
+
 function githubText(t: Translate, check: CheckResult): string | undefined {
   switch (check.reason) {
     case "login":
@@ -60,6 +71,7 @@ function dockerText(t: Translate, check: CheckResult): string | undefined {
 const BY_SUBJECT: Record<CheckSubject, (t: Translate, check: CheckResult) => string | undefined> = {
   claude: claudeText,
   codex: codexText,
+  gemini: geminiText,
   github: githubText,
   docker: dockerText,
 };

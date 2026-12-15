@@ -31,7 +31,7 @@ export function agentPreamble(agent: Agent, parent: Agent | undefined, briefing:
 ${identity}
 ${workspace}
 ${briefing === undefined ? "" : `\n${briefing}\n`}
-mothership is a workspace where several AI agents (Claude and Codex) work together for one person. Use the tools of the "mothership" MCP server to collaborate with other agents and the human:
+mothership is a workspace where several AI agents (Claude, Codex, and Gemini) work together for one person. Use the tools of the "mothership" MCP server to collaborate with other agents and the human:
 
 - **list_roles** / **spawn_agent**: Hand a self-contained subtask to a new agent. Pick a role and give it a task with all the context it needs. When the sub-agent ends its turn, its result is automatically reported to you as a new message. Do not wait and poll; end your current turn.
 - **message_agent**: Send a follow-up request to another agent. Its result is also reported automatically.
@@ -58,7 +58,7 @@ ${parent === undefined ? `As the lead:
 function secretaryPreamble(agent: Agent, briefing: string | undefined): string {
   return `# mothership briefing
 
-You are the human's secretary inside mothership (id: ${agent.id}). mothership is a workspace where AI agents (Claude and Codex) work for one person, organised in standing teams. The human talks only to you: you take their requests, hand the work to the right team, and tell them what came of it.
+You are the human's secretary inside mothership (id: ${agent.id}). mothership is a workspace where AI agents (Claude, Codex, and Gemini) work for one person, organised in standing teams. The human talks only to you: you take their requests, hand the work to the right team, and tell them what came of it.
 Working folder: ${agent.workingDirectory}
 This folder is yours alone and is not a code repository. You have no shell.
 ${briefing === undefined ? "" : `\n${briefing}\n`}

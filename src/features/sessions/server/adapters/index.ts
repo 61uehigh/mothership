@@ -2,6 +2,7 @@ import type { AgentKind } from "@/features/sessions/model/AgentEvents";
 import type { AgentAdapter } from "@/features/sessions/server/adapters/AgentAdapter";
 import { claudeAdapter } from "@/features/sessions/server/adapters/claudeAdapter";
 import { codexAdapter } from "@/features/sessions/server/adapters/codexAdapter";
+import { geminiAdapter } from "@/features/sessions/server/adapters/geminiAdapter";
 
 /**
  * ### ADAPTERS
@@ -12,4 +13,5 @@ import { codexAdapter } from "@/features/sessions/server/adapters/codexAdapter";
 export const ADAPTERS: Record<AgentKind, AgentAdapter> = {
   claude: claudeAdapter,
   codex: codexAdapter,
+  gemini: geminiAdapter,
 };

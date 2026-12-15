@@ -25,11 +25,13 @@ export type LeadChoice = { provider: AgentKind; model: string | undefined; effor
  * ### LEAD_DEFAULTS
  *
  * What picking a backend in the lead picker starts with: Claude on Opus at
- * high effort, Codex on whatever model and effort its own config says.
+ * high effort, Codex and Gemini on whatever model and effort their own
+ * settings say.
  */
 export const LEAD_DEFAULTS: Record<AgentKind, LeadChoice> = {
   claude: { provider: "claude", model: "opus", effort: "high" },
   codex: { provider: "codex", model: undefined, effort: undefined },
+  gemini: { provider: "gemini", model: undefined, effort: undefined },
 };
 
 /**

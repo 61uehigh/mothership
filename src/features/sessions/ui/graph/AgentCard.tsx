@@ -28,6 +28,7 @@ const WORKTREE_TAG = { active: "sessions.common.worktree", merged: "sessions.com
 const PROVIDER_ACCENT: Record<AgentKind, string> = {
   claude: "border-l-orange-400",
   codex: "border-l-sky-400",
+  gemini: "border-l-violet-400",
 };
 
 /**

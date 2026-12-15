@@ -493,7 +493,8 @@ export class TurnScheduler {
         if (this.#shuttingDown || signal.aborted) suggestionWait.abort();
       },
     })) {
-      const event = reported.type === "done" ? { ...reported, usage: turnUsage(reported.totals, before, fresh) } : reported;
+      // A backend that reports the turn's own usage (Gemini) keeps it; the others give running totals to subtract.
+      const event = reported.type === "done" ? { ...reported, usage: reported.usage ?? turnUsage(reported.totals, before, fresh) } : reported;
       if (event.type === "session") {
         store.agents.update(agentId, { sessionRef: event.ref });
         continue;

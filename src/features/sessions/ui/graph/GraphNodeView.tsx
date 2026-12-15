@@ -43,7 +43,7 @@ const RADIUS: Record<NodeSubject["kind"], number> = { me: 22, hub: 30, group: 26
  */
 export const nodeRadius = (subject: NodeSubject) => RADIUS[subject.kind];
 
-const PROVIDER_ICON: Record<AgentKind, string> = { claude: "text-orange-500 dark:text-orange-400", codex: "text-sky-500 dark:text-sky-400" };
+const PROVIDER_ICON: Record<AgentKind, string> = { claude: "text-orange-500 dark:text-orange-400", codex: "text-sky-500 dark:text-sky-400", gemini: "text-violet-500 dark:text-violet-400" };
 
 const STATUS_RING: Record<StatusKey, string> = {
   working: "border-teal-500 dark:border-teal-400",
