@@ -12,17 +12,17 @@ import type { Translate } from "@/ui/i18n/translate";
  * ### startSession
  *
  * Starts what the New session dialog describes: a compare run when `comparing`,
- * else one session. Empty fields are sent as absent, and an empty name is
- * taken from the task.
+ * a piece of work for a team when one is picked, else one session. Empty
+ * fields are sent as absent, and an empty name is taken from the task.
  *
  * @param notARepo - The folder was checked and is not in a git repository, so no worktree is asked for.
  * @returns The tab to show next: the comparison, or the new session.
  */
 export async function startSession(
-  form: Pick<NewAgentForm, "repo" | "name" | "initialMessage" | "role" | "mcp" | "attempts" | "effort" | "provider" | "model" | "worktree" | "allowGit">,
+  form: Pick<NewAgentForm, "repo" | "name" | "initialMessage" | "role" | "mcp" | "attempts" | "effort" | "provider" | "model" | "worktree" | "allowGit" | "teamId">,
   { comparing, notARepo }: { comparing: boolean; notARepo: boolean },
 ): Promise<ApiResult<Tab>> {
-  const { repo, name, initialMessage, role, mcp, attempts, effort, provider, model, worktree, allowGit } = form;
+  const { repo, name, initialMessage, role, mcp, attempts, effort, provider, model, worktree, allowGit, teamId } = form;
   const repoValue = repo.trim() === "" ? undefined : repo.trim();
   // An empty name is taken from the task, so the task is all you have to write.
   const sessionName = sessionNameFor(name, initialMessage, comparing);
@@ -39,7 +39,20 @@ export async function startSession(
           attempts: attempts.map((p) => ({ provider: p, effort: effort === "" ? undefined : effort })),
         }),
       )
-    : await fetchJson<Agent>(
+    : teamId !== ""
+      ? // The team's own route: it briefs the lead with the team's charter and notes, and keeps the team's MCP servers.
+        await fetchJson<Agent>(
+          `/api/teams/${teamId}/assignments`,
+          jsonRequest("POST", {
+            name: sessionName,
+            task: initialMessage,
+            folder: repoValue,
+            lead: { provider, model: model.trim() === "" ? undefined : model.trim(), effort: effort === "" ? undefined : effort },
+            worktree: worktree && !notARepo,
+            allowGit: allowGit && AGENT_CAPABILITIES[provider].gitAccess,
+          }),
+        )
+      : await fetchJson<Agent>(
         "/api/agents",
         jsonRequest("POST", {
           name: sessionName,

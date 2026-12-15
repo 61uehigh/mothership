@@ -1,7 +1,7 @@
 "use client";
 
 import { FolderField } from "@/ui/FolderField";
-import { FIELD_CLASS } from "@/features/sessions/ui/newAgentFields";
+import { FIELD_CLASS } from "@/ui/fields";
 import { type RepoProbe, isNotARepo } from "@/features/sessions/ui/repoProbe";
 import { useT } from "@/ui/i18n/useT";
 

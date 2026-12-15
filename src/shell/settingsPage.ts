@@ -13,9 +13,9 @@ export const SETTINGS_PAGE_KEY = "mothership.settings.page";
  *
  * A menu page or a direct entry to a section of Workspace. Plain `workspace` opens Sidebars.
  */
-export type SettingsDestination = SettingsPageId | "workspace/inbox" | "workspace/meetings";
+export type SettingsDestination = SettingsPageId | "workspace/inbox" | "workspace/meetings" | "workspace/teams";
 
-const WORKSPACE_DESTINATIONS = ["workspace/inbox", "workspace/meetings"] as const;
+const WORKSPACE_DESTINATIONS = ["workspace/inbox", "workspace/meetings", "workspace/teams"] as const;
 const PREVIOUS_DESTINATIONS = new Map<string, SettingsDestination>([
   ["tools", "connections"],
   ["sidebars", "workspace"],
@@ -45,8 +45,7 @@ export function parseSettingsPage(raw: string): SettingsDestination | undefined 
  * Maps a destination to its parent entry in the Settings menu.
  */
 export function settingsMenuPage(destination: SettingsDestination): SettingsPageId {
-  if (destination === "workspace/inbox" || destination === "workspace/meetings") return "workspace";
-  return destination;
+  return SETTINGS_PAGES.find((page) => page === destination) ?? "workspace";
 }
 
 /**

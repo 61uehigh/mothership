@@ -3,6 +3,7 @@ import { focusSettingsCard } from "@/shell/settingsPage";
 import { InboxRulesEditor, type InboxIntegration } from "@/features/settings/ui/InboxRulesEditor";
 import { MeetingCollectionsEditor } from "@/features/settings/ui/MeetingCollectionsEditor";
 import { SidebarsEditor } from "@/features/settings/ui/SidebarsEditor";
+import { TeamsEditor } from "@/features/settings/ui/TeamsEditor";
 import { PageSection } from "@/ui/PageSection";
 import type { SettingsPageContext } from "@/features/settings/ui/settingsPages";
 import { useT } from "@/ui/i18n/useT";
@@ -12,12 +13,13 @@ const SECTIONS = [
   { id: "workspace", label: "settings.workspace.sidebars" },
   { id: "workspace/inbox", label: "settings.workspace.inboxRules" },
   { id: "workspace/meetings", label: "settings.workspace.meetings" },
+  { id: "workspace/teams", label: "settings.workspace.teams" },
 ] as const;
 
 /**
  * ### WorkspacePage
  *
- * Settings for the workbench sidebars, Inbox sorting, and the collections shown in Meetings.
+ * Settings for the workbench sidebars, Inbox sorting, the collections shown in Meetings, and your teams.
  */
 export function WorkspacePage({ destination, view, send, showPage }: SettingsPageContext) {
   const t = useT();
@@ -77,6 +79,11 @@ export function WorkspacePage({ destination, view, send, showPage }: SettingsPag
               if (fix.page === "connections") focusSettingsCard(fix.card);
             }}
           />
+        </PageSection>
+      )}
+      {destination === "workspace/teams" && (
+        <PageSection title={t("settings.workspace.teams")} description={t("settings.workspace.teamsDescription")}>
+          <TeamsEditor onOpenAgents={() => showPage("agents")} />
         </PageSection>
       )}
     </>

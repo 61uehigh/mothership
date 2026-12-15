@@ -7,10 +7,12 @@ import { useJson } from "@/ui/useJson";
 import type { Tab } from "@/shell/tabs";
 import { openSettingsPage } from "@/shell/settingsPage";
 import { useWorkbenchActions } from "@/shell/workbenchContext";
+import { useTeams } from "@/shell/teams";
 import type { NewAgentDraft } from "@/features/sessions/model/NewAgentDraft";
 import { pickLead, type LeadOptions } from "@/features/sessions/model/Lead";
-import { DEFAULT_ROLE, FIELD_CLASS, leadsSession } from "@/features/sessions/ui/newAgentFields";
-import { LeadPicker } from "@/features/sessions/ui/LeadPicker";
+import { FIELD_CLASS } from "@/ui/fields";
+import { DEFAULT_ROLE, leadsSession } from "@/features/sessions/ui/newAgentFields";
+import { LeadPicker } from "@/shell/LeadPicker";
 import { NewAgentOptions } from "@/features/sessions/ui/NewAgentOptions";
 import { rememberLead, startSession } from "@/features/sessions/ui/startSession";
 import { useNewAgentChoices } from "@/features/sessions/ui/useNewAgentChoices";
@@ -27,7 +29,9 @@ import { useT } from "@/ui/i18n/useT";
  * or Codex, starting from your default lead), and the lead takes it on,
  * creating whatever sub-agents (with their own providers and models) the
  * work needs. Under More options you can pick another role, work in a
- * worktree, or start a compare run. Esc closes it.
+ * worktree, or start a compare run. Once you have teams, you can pick one:
+ * its settings fill the dialog, and the session becomes a piece of that
+ * team's work, briefed with the team's charter and notes. Esc closes it.
  */
 export function NewAgentDialog({
   draft,
@@ -46,8 +50,18 @@ export function NewAgentDialog({
   const workbench = useWorkbenchActions();
   const probe = useRepoProbe(form.repo);
   const notARepo = isNotARepo(probe);
-  /** A compare run needs a git repository; outside one the box is off whatever it was. */
-  const comparing = form.compare && !notARepo;
+  const forTeam = form.teamId !== "";
+  /** A compare run needs a git repository; outside one the box is off whatever it was. A team's work is never one. */
+  const comparing = form.compare && !notARepo && !forTeam;
+  const teams = useTeams().data?.teams;
+  const activeTeams = (teams ?? []).filter((team) => team.archivedAt === undefined);
+  const { applyTeam } = form;
+  useEffect(() => {
+    const drafted = teams?.find((team) => team.id === draft?.teamId && team.archivedAt === undefined && !team.paused);
+    if (drafted !== undefined) applyTeam(drafted);
+    // Once, when the teams arrive; the form keeps its own choice after that.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [teams === undefined]);
   const [error, setError] = useState<string | undefined>(undefined);
   const [submitting, setSubmitting] = useState(false);
   const lead = leadsSession(form.role);
@@ -72,7 +86,7 @@ export function NewAgentDialog({
       if (!result.ok) setError(result.error);
       else {
         // The lead you started with becomes your default lead (Settings → Agents).
-        if (lead && !comparing && options !== undefined) rememberLead(options.saved, choice, t);
+        if (lead && !comparing && !forTeam && options !== undefined) rememberLead(options.saved, choice, t);
         onCreated(result.data);
       }
     } catch (thrown) {
@@ -105,6 +119,21 @@ export function NewAgentDialog({
           />
         </label>
 
+        {activeTeams.length > 0 && (
+          <label className="flex flex-col gap-1 text-xs text-zinc-500">
+            {t("sessions.new.team")}
+            <select className={FIELD_CLASS} value={form.teamId} onChange={(e) => form.applyTeam(activeTeams.find((team) => team.id === e.target.value))}>
+              <option value="">{t("sessions.new.noTeam")}</option>
+              {activeTeams.map((team) => (
+                <option key={team.id} value={team.id} disabled={team.paused}>
+                  {team.paused ? t("sessions.new.teamPaused", { name: team.name }) : team.name}
+                </option>
+              ))}
+            </select>
+            {forTeam && <span>{t("sessions.new.teamHint")}</span>}
+          </label>
+        )}
+
         <WorkingFolderField
           repo={form.repo}
           onChange={form.setRepo}
@@ -128,7 +157,7 @@ export function NewAgentDialog({
         )}
         {leadOptions.error !== undefined && <p className="text-xs text-red-600 dark:text-red-400">{t("sessions.new.readinessFailed", { error: leadOptions.error })}</p>}
 
-        <NewAgentOptions form={form} roles={roles} comparing={comparing} notARepo={notARepo} />
+        <NewAgentOptions form={form} roles={roles} comparing={comparing} notARepo={notARepo} forTeam={forTeam} />
 
         {choicesError !== undefined && <p className="whitespace-pre-wrap text-xs text-red-600 dark:text-red-400">{choicesError}</p>}
         {error !== undefined && <p className="whitespace-pre-wrap text-sm text-red-600 dark:text-red-400">{error}</p>}

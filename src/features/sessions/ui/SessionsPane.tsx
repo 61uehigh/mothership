@@ -38,7 +38,9 @@ function repoName(agent: Agent): string {
  * ### SessionsPane
  *
  * Left sidebar list of the sessions you started (leads), grouped by
- * repository, newest activity first. Sub-agents are created by their lead,
+ * repository, newest activity first. Work given to a team is listed in the
+ * Teams section instead, until it is archived: the Archived group here holds
+ * every archived session. Sub-agents are created by their lead,
  * not by you, so they are not listed: each lead shows a one-line summary of
  * its team, and the team itself is in the lead's session. A click previews
  * the session; a double click pins its tab. Questions any agent asked through
@@ -70,7 +72,7 @@ export function SessionsPane() {
     const matches = (a: Agent) =>
       query === "" || [a.name, a.role, a.provider, a.model, a.worktree?.branch].some((v) => v?.toLowerCase().includes(query));
     // Leads are the agents at the top of their family; a lead's team is found by its name too.
-    const roots = live.filter((a) => leadOf(a, agents).id === a.id);
+    const roots = live.filter((a) => leadOf(a, agents).id === a.id && a.teamId === undefined);
     const byRepo = new Map<string, Array<Agent>>();
     for (const root of [...roots].sort((a, b) => b.lastActivityAt - a.lastActivityAt)) {
       const family = [root, ...teamOf(root, agents).map((m) => m.agent)];
@@ -202,7 +204,7 @@ export function SessionsPane() {
           </section>
         )}
         {groups.length === 0 && (
-          <p className="px-2 py-4 text-xs text-zinc-500">{live.length === 0 ? t("sessions.pane.empty") : t("sessions.pane.noMatch")}</p>
+          <p className="px-2 py-4 text-xs text-zinc-500">{filter.trim() === "" ? t("sessions.pane.empty") : t("sessions.pane.noMatch")}</p>
         )}
         {groups.map(([repo, roots]) => (
           <section key={repo} className="mb-2">

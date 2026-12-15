@@ -11,4 +11,6 @@ export type NewAgentDraft = {
   repo?: string;
   /** Start with "work in a separate worktree" checked. */
   worktree?: boolean;
+  /** Start with this team picked, which fills the folder, lead, and the rest from its settings. */
+  teamId?: string;
 };

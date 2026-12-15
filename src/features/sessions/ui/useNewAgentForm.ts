@@ -6,6 +6,7 @@ import type { AgentKind, Effort } from "@/features/sessions/model/AgentEvents";
 import type { NewAgentDraft } from "@/features/sessions/model/NewAgentDraft";
 import type { Role } from "@/features/sessions/model/Roles";
 import type { LeadChoice } from "@/features/sessions/model/Lead";
+import type { Team } from "@/features/teams/model/Team";
 import { DEFAULT_ROLE, leadsSession } from "@/features/sessions/ui/newAgentFields";
 
 const LAST_REPO_KEY = "mothership.lastRepo";
@@ -49,10 +50,20 @@ export type NewAgentForm = {
   /** The task. */
   initialMessage: string;
   setInitialMessage: Setter<string>;
+  /** The team this session is a piece of work for, or `""` for none. */
+  teamId: string;
+  /**
+   * Picks a team (`undefined` for none) and takes its folder, lead, MCP
+   * servers, worktree setting, and git access; the session becomes a lead and
+   * a compare run is turned off. Everything but the MCP servers can still be
+   * changed for this one piece of work. Picking none leaves the fields as they are.
+   */
+  applyTeam: (team: Team | undefined) => void;
   /**
    * Picks a role and, when `roles` has it, takes its provider, model, effort, MCP
    * servers, and worktree setting. A lead takes the provider, model, and effort
-   * of your default lead instead, once it is known.
+   * of your default lead instead, once it is known. Ignored while a team is
+   * picked: its sessions are leads with the team's settings.
    */
   applyRole: (roleName: string, roles: Array<Role>) => void;
   /** Picks who runs the session in the lead picker. */
@@ -84,10 +95,12 @@ export function useNewAgentForm(draft: NewAgentDraft | undefined): NewAgentForm 
   const [effort, setEffort] = useState<Effort | "">("");
   const [mcp, setMcp] = useState<Array<string> | undefined>(undefined);
   const [initialMessage, setInitialMessage] = useState(draft?.initialMessage ?? "");
+  const [teamId, setTeamId] = useState("");
   // Read inside handlers only, so refs: the default lead arrives on its own schedule, and a lead picked by hand wins over it.
   const defaultLead = useRef<LeadChoice | undefined>(undefined);
   const leadPicked = useRef(false);
   const roleRef = useRef(role);
+  const teamRef = useRef(teamId);
 
   function setLead(choice: LeadChoice) {
     setProvider(choice.provider);
@@ -96,6 +109,8 @@ export function useNewAgentForm(draft: NewAgentDraft | undefined): NewAgentForm 
   }
 
   function applyRole(roleName: string, roles: Array<Role>) {
+    // The roles can arrive after a team was picked; they must not undo what the team filled in.
+    if (teamRef.current !== "") return;
     setRole(roleName);
     roleRef.current = roleName;
     const preset = roles.find((r) => r.name === roleName);
@@ -114,6 +129,22 @@ export function useNewAgentForm(draft: NewAgentDraft | undefined): NewAgentForm 
   function pickLead(choice: LeadChoice) {
     leadPicked.current = true;
     setLead(choice);
+  }
+
+  function applyTeam(team: Team | undefined) {
+    setTeamId(team?.id ?? "");
+    teamRef.current = team?.id ?? "";
+    if (team === undefined) return;
+    setRole(DEFAULT_ROLE);
+    roleRef.current = DEFAULT_ROLE;
+    // The team's lead wins over your default lead, which may still be on its way.
+    leadPicked.current = true;
+    setLead(team.lead);
+    setRepo(team.folder);
+    setMcp(team.mcp);
+    setWorktree(team.worktree);
+    setAllowGit(team.allowGit);
+    setCompare(false);
   }
 
   function takeDefaultLead(choice: LeadChoice) {
@@ -144,6 +175,8 @@ export function useNewAgentForm(draft: NewAgentDraft | undefined): NewAgentForm 
     mcp,
     initialMessage,
     setInitialMessage,
+    teamId,
+    applyTeam,
     applyRole,
     pickLead,
     takeDefaultLead,

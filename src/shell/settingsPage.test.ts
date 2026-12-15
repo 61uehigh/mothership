@@ -5,6 +5,8 @@ describe("Settings destinations", () => {
   it("selects Workspace in the menu for a direct Workspace entry", () => {
     expect(parseSettingsPage("workspace/meetings")).toBe("workspace/meetings");
     expect(settingsMenuPage("workspace/meetings")).toBe("workspace");
+    expect(parseSettingsPage("workspace/teams")).toBe("workspace/teams");
+    expect(settingsMenuPage("workspace/teams")).toBe("workspace");
   });
 
   it.each([

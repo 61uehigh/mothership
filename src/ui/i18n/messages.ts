@@ -7,6 +7,7 @@ import { sessionsEn, sessionsKo } from "@/ui/i18n/catalog/sessions";
 import { serverEn, serverKo } from "@/ui/i18n/catalog/server";
 import { settingsEn, settingsKo } from "@/ui/i18n/catalog/settings";
 import { shellEn, shellKo } from "@/ui/i18n/catalog/shell";
+import { teamsEn, teamsKo } from "@/ui/i18n/catalog/teams";
 import { todosEn, todosKo } from "@/ui/i18n/catalog/todos";
 import { toolsEn, toolsKo } from "@/ui/i18n/catalog/tools";
 import { uiEn, uiKo } from "@/ui/i18n/catalog/ui";
@@ -25,6 +26,7 @@ export const en = {
   ...settingsEn,
   ...sessionsEn,
   ...todosEn,
+  ...teamsEn,
   ...githubEn,
   ...dockerEn,
   ...explorerEn,
@@ -54,6 +56,7 @@ export const ko: Record<MessageKey, string> = {
   ...settingsKo,
   ...sessionsKo,
   ...todosKo,
+  ...teamsKo,
   ...githubKo,
   ...dockerKo,
   ...explorerKo,
