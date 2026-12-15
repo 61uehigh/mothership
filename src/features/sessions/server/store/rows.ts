@@ -131,6 +131,7 @@ export function toAgent(row: Row): Agent {
     stoppedByRestart: Number(row.stopped_by_restart) === 1,
     suggestion: optionalString(row.suggestion),
     origin: row.origin === "feedback" ? "feedback" : undefined,
+    teamId: optionalString(row.team_id),
   };
 }
 

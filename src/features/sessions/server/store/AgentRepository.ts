@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Agent, AgentLink, AgentStatus, Worktree } from "@/features/sessions/model/Agent";
-import { toAgent } from "@/features/sessions/server/store/rows";
+import { optionalString, toAgent } from "@/features/sessions/server/store/rows";
 
 /**
  * ### AgentRepository
@@ -19,14 +19,15 @@ export class AgentRepository {
    *
    * @param agent - A new agent; its id must be unused.
    * @param controlToken - Secret the agent's mothership MCP server authenticates with.
+   * @param briefing - Text for the agent's first-turn briefing from whoever created it (see {@link AgentRepository.briefing}).
    */
-  insert(agent: Agent, controlToken: string): void {
+  insert(agent: Agent, controlToken: string, briefing: string | undefined = undefined): void {
     this.#db
       .prepare(
         `INSERT INTO agents (id, name, role, provider, model, effort, parent_id, status, session_ref,
            working_directory, mcp, created_at, last_activity_at, control_token, status_note, links, worktree, compare_group,
-           archived_at, allow_git, stopped_by_restart, suggestion, origin)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           archived_at, allow_git, stopped_by_restart, suggestion, origin, team_id, briefing)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         agent.id,
@@ -52,7 +53,21 @@ export class AgentRepository {
         agent.stoppedByRestart ? 1 : 0,
         agent.suggestion ?? null,
         agent.origin ?? null,
+        agent.teamId ?? null,
+        briefing ?? null,
       );
+  }
+
+  /**
+   * ### briefing
+   *
+   * Kept off {@link Agent} because only the first turn's prompt reads it; the
+   * browser never needs it with every live update.
+   *
+   * @returns The briefing text the agent was created with, or `undefined` when it has none (or does not exist).
+   */
+  briefing(id: string): string | undefined {
+    return optionalString(this.#db.prepare("SELECT briefing FROM agents WHERE id = ?").get(id)?.briefing);
   }
 
   /**

@@ -8,9 +8,11 @@ import type { Agent } from "@/features/sessions/model/Agent";
  * system prompt option.
  *
  * @param parent - The agent that created this one, if any.
+ * @param briefing - Text from whoever created the agent (`NewAgent.briefing`),
+ *   placed after the workspace lines as it is; it brings its own heading.
  * @returns Markdown text.
  */
-export function agentPreamble(agent: Agent, parent: Agent | undefined): string {
+export function agentPreamble(agent: Agent, parent: Agent | undefined, briefing: string | undefined = undefined): string {
   const identity = [
     `You are the agent "${agent.name}" inside mothership (id: ${agent.id}${agent.role === undefined ? "" : `, role: ${agent.role}`}).`,
     parent === undefined
@@ -27,7 +29,7 @@ export function agentPreamble(agent: Agent, parent: Agent | undefined): string {
 
 ${identity}
 ${workspace}
-
+${briefing === undefined ? "" : `\n${briefing}\n`}
 mothership is a workspace where several AI agents (Claude and Codex) work together for one person. Use the tools of the "mothership" MCP server to collaborate with other agents and the human:
 
 - **list_roles** / **spawn_agent**: Hand a self-contained subtask to a new agent. Pick a role and give it a task with all the context it needs. When the sub-agent ends its turn, its result is automatically reported to you as a new message. Do not wait and poll; end your current turn.
