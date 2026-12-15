@@ -9,7 +9,7 @@ src/
   app/            Next routes only: pages and thin API handlers (parse input → call a service → respond)
   composition/    server.ts: builds every server object once and wires them together; holds no feature logic
   features/
-    sessions/     agents, the turn loop, Claude and Codex adapters, import, git gate, questions, review
+    sessions/     agents, the turn loop, Claude, Codex, and Gemini adapters, import, git gate, questions, review
     tools/        Slack, Calendar, Linear, Nuclino, Notion: the sidebar widgets, search, and detail views
       <tool>/     each tool's source (server/) and screens (ui/)
     github/       pull requests (with Claude's review summary), issues, runs, and the repository list

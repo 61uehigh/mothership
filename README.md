@@ -70,7 +70,7 @@ pnpm app:install
 Good to know:
 
 - The app runs its own server, so you need no terminal once it is installed.
-- It ships the Claude Code and Codex command-line tools. `git`, the GitHub CLI (`gh`), Docker, and Node (for `npx`-started MCP servers) come from your shell's `PATH`.
+- It ships the Claude Code and Codex command-line tools (not the Antigravity CLI that Gemini needs). `git`, the GitHub CLI (`gh`), Docker, and Node (for `npx`-started MCP servers) come from your shell's `PATH`.
 - Closing the window keeps the app and any running agents going. Quit with `⌘Q`.
 
 ### Windows (preview)
@@ -129,8 +129,11 @@ You need at least one:
 | --- | --- | --- |
 | Claude | a `claude` login (Log in to Claude) | `ANTHROPIC_API_KEY` |
 | Codex | a ChatGPT login (Log in with ChatGPT) | `OPENAI_API_KEY` |
+| Gemini | a Google login in the Antigravity CLI (Log in with Google) | |
 
-Pick your **default lead** (Claude or Codex) on the same page. The lead you start a session with becomes the new default.
+Gemini runs through Google's [Antigravity CLI](https://antigravity.google/docs/cli/overview) (`agy`), which does not ship with the app: install it yourself and sign in once. A Gemini session reads and edits files in its folder, searches the web, and uses the MCP tools mothership gives it (not the servers in your own Antigravity config); it gets a shell only in its own worktree, and has no git access, claude.ai connectors, or sub-agents of its own. Its turns show tokens but no cost.
+
+Pick your **default lead** (Claude, Codex, or Gemini) on the same page. The lead you start a session with becomes the new default.
 
 ### 2. Local tools
 
@@ -169,7 +172,7 @@ Sections live in two sidebars, and whatever you open shows as a tab in the middl
 
 ### Sessions
 
-1. Start a session (`C`): say what should get done and in which folder, and pick its lead (Claude or Codex, each with a model and effort).
+1. Start a session (`C`): say what should get done and in which folder, and pick its lead (Claude, Codex, or Gemini, each with a model and effort).
 2. The lead creates the sub-agents it needs, can work in its own git worktree, and asks you before anything outward-facing.
 3. Review its changes line by line, then approve and merge (`⇧A`) or discard (`⇧X`).
 
