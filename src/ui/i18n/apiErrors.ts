@@ -31,6 +31,10 @@ export function apiErrorText(code: string | undefined, locale: Locale, params?: 
       return t("apiError.todos-file-invalid", { file: fact("file") });
     case "todos-file-unreadable":
       return t("apiError.todos-file-unreadable", { file: fact("file") });
+    case "teams-file-invalid":
+      return t("apiError.teams-file-invalid", { file: fact("file") });
+    case "teams-file-unreadable":
+      return t("apiError.teams-file-unreadable", { file: fact("file") });
     case "send-timed-out":
       return t("apiError.send-timed-out", { service: fact("service") });
     case "service-unreachable":

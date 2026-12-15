@@ -49,6 +49,8 @@ import { youtubeChannelName } from "@/features/youtube-music/server/youtubeApi";
 import { GmailAuth } from "@/features/gmail/server/GmailAuth";
 import { GmailService, gmailMailbox } from "@/features/gmail/server/GmailService";
 import { demoMailbox } from "@/features/gmail/server/demoMailbox";
+import { TeamStore } from "@/features/teams/server/TeamStore";
+import { TeamsService } from "@/features/teams/server/TeamsService";
 
 /**
  * Everything that holds state. Kept on `globalThis` because each route can
@@ -68,6 +70,7 @@ type State = {
 type LazyServices = {
   pool: McpClientPool;
   todos: TodoStore;
+  teams: TeamStore;
   rateLimits: RateLimitGate;
   toolCalls: ToolCallLedger;
   googleSignIn: GoogleSignIn;
@@ -331,6 +334,38 @@ export function getSystemMonitor(): SystemMonitor {
  */
 export function getTodos(): TodoStore {
   return shared("todos", TodoStore, () => new TodoStore(dataPath(".mothership", "todos.json")));
+}
+
+/**
+ * ### getTeams
+ *
+ * @returns Your teams and the work given to them. A piece of work starts as a
+ *   lead session of the agent runtime, briefed with what the team passes in.
+ */
+export function getTeams(): TeamsService {
+  return new TeamsService({
+    store: shared("teams", TeamStore, () => new TeamStore(dataPath(".mothership", "teams.json"))),
+    startSession: ({ name, lead, folder, mcp, worktree, allowGit, task, teamId, briefing }, sender) =>
+      getRuntime().createAgent(
+        {
+          name,
+          role: "lead",
+          provider: lead.provider,
+          model: lead.model,
+          effort: lead.effort,
+          parentId: undefined,
+          mcp,
+          initialMessage: task,
+          repo: folder,
+          worktree,
+          compareGroup: undefined,
+          allowGit,
+          teamId,
+          briefing,
+        },
+        sender,
+      ),
+  });
 }
 
 /**
