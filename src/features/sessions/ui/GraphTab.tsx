@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { History } from "lucide-react";
-import { openSettingsPage } from "@/shell/settingsPage";
 import { useLiveMessages, useShell } from "@/shell/shellContext";
 import { useTeams } from "@/shell/teams";
 import { AgentGraph } from "@/features/sessions/ui/graph/AgentGraph";
@@ -100,7 +99,7 @@ export function GraphTab() {
             now={now}
             native={native.data?.subagents}
             onSelect={(id) => workbench.open({ kind: "session", agentId: id })}
-            onSelectGroup={() => openSettingsPage("workspace/teams", () => workbench.open({ kind: "settings" }))}
+            onSelectGroup={(id) => workbench.open({ kind: "team", teamId: id, title: teams.find((team) => team.id === id)?.name ?? "" })}
             onPacketDone={traffic.done}
           />
         )}

@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import type { Agent, AgentEventRecord, AgentLink, AgentMessage, AgentOrigin, AgentQuestion, LiveUpdate, MessageKind } from "@/features/sessions/model/Agent";
+import type { Agent, AgentEventRecord, AgentLink, AgentMessage, AgentOrigin, AgentQuestion, LiveUpdate, MessageKind, TurnUsageRecord } from "@/features/sessions/model/Agent";
 import { type AgentKind, type Effort, AGENT_CAPABILITIES, kindsWith, namesOf } from "@/features/sessions/model/AgentEvents";
 import type { AgentStore } from "@/features/sessions/server/AgentStore";
 import { repoRoot } from "@/platform/git";
@@ -451,6 +451,26 @@ export class AgentRuntime {
    */
   stop(agentId: string): boolean {
     return this.#scheduler.stop(agentId);
+  }
+
+  /**
+   * ### stopAll
+   *
+   * Stops several sessions' turns as one halt; see {@link TurnScheduler.stopAll}.
+   *
+   * @returns How many turns were running.
+   */
+  stopAll(agentIds: ReadonlyArray<string>): number {
+    return this.#scheduler.stopAll(agentIds);
+  }
+
+  /**
+   * ### turnUsage
+   *
+   * @returns What each finished turn of `agentIds` used, oldest first; turns with no known usage are left out.
+   */
+  turnUsage(agentIds: ReadonlyArray<string>): Array<TurnUsageRecord> {
+    return this.#store.events.turnUsage(agentIds);
   }
 
   /**

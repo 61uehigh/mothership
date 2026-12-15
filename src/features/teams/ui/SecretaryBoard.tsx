@@ -13,7 +13,7 @@ import { useT } from "@/ui/i18n/useT";
  *
  * The strip above the secretary's conversation: every team in use with what
  * it is doing now (needs you, working, or idle), so you see the whole
- * company while talking to one session. A team opens its settings; with no
+ * company while talking to one session. A team opens its tab; with no
  * teams yet it says so and offers to make one, since the secretary can only
  * hand work to teams.
  */
@@ -53,7 +53,7 @@ export function SecretaryBoard() {
             <button
               type="button"
               title={team.charter === "" ? undefined : team.charter}
-              onClick={manage}
+              onClick={() => workbench.open({ kind: "team", teamId: team.id, title: team.name })}
               className="flex items-center gap-1.5 rounded-full border border-zinc-200 px-2.5 py-0.5 text-xs hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-800"
             >
               <span className={`inline-block size-1.5 rounded-full ${state.dot}`} />

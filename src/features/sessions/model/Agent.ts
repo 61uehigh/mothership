@@ -1,4 +1,4 @@
-import type { AgentEvent, AgentKind, Effort } from "@/features/sessions/model/AgentEvents";
+import type { AgentEvent, AgentKind, Effort, TurnUsage } from "@/features/sessions/model/AgentEvents";
 
 /**
  * ### SESSION_NAME_MAX
@@ -221,6 +221,18 @@ export type AgentEventRecord = {
   agentId: string;
   event: Exclude<AgentEvent, { type: "session" | "usage" }> | ImportNote | FreshStartNote;
   createdAt: number;
+};
+
+/**
+ * ### TurnUsageRecord
+ *
+ * What one finished turn of a session used, for adding usage up across sessions.
+ */
+export type TurnUsageRecord = {
+  agentId: string;
+  usage: TurnUsage;
+  /** Epoch milliseconds the turn ended. */
+  endedAt: number;
 };
 
 /**

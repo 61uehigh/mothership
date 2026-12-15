@@ -1,4 +1,4 @@
-import type { Agent } from "@/features/sessions/model/Agent";
+import type { Agent, TurnUsageRecord } from "@/features/sessions/model/Agent";
 import { teamOf } from "@/features/sessions/model/Family";
 import type { Team } from "@/features/teams/model/Team";
 
@@ -107,4 +107,110 @@ export function teamGroups(teams: ReadonlyArray<Team>, agents: ReadonlyArray<Age
     if (assignments.length > 0) groups.push({ teamId, team: undefined, assignments });
   }
   return groups;
+}
+
+/**
+ * ### teamSessions
+ *
+ * @returns Every session working for the team: the leads of its pieces of
+ *   work and the sub-agents under them, archived ones included.
+ */
+export function teamSessions(teamId: string, agents: ReadonlyArray<Agent>): Array<Agent> {
+  return assignmentsOf(teamId, agents).flatMap((lead) => [lead, ...teamOf(lead, [...agents]).map((member) => member.agent)]);
+}
+
+/**
+ * ### WorkStage
+ *
+ * Where a piece of a team's work stands, as the team's tab groups it:
+ * - `needs-you`, `working`: in progress (see {@link assignmentState}).
+ * - `review`: nobody is working on it and its worktree still holds changes to
+ *   review, then merge or discard.
+ * - `done`: nothing left to do, whether it finished, failed, or was stopped;
+ *   archived work is always here.
+ */
+export type WorkStage = "needs-you" | "working" | "review" | "done";
+
+/**
+ * ### workStage
+ *
+ * @param waiting - Ids of the agents with an open question for you.
+ * @returns The stage of the piece of work `lead` leads.
+ */
+export function workStage(lead: Agent, agents: ReadonlyArray<Agent>, waiting: ReadonlySet<string>): WorkStage {
+  if (lead.archivedAt !== undefined) return "done";
+  const state = assignmentState(lead, agents, waiting);
+  if (state !== "quiet") return state;
+  return lead.worktree?.state === "active" ? "review" : "done";
+}
+
+/**
+ * ### UsageSum
+ *
+ * Usage added up over some turns. `costUsd` is at API prices; `billing` says
+ * whether that was what you paid (`api`), an estimate under a subscription
+ * login (`subscription`), or some of each (`mixed`).
+ */
+export type UsageSum = {
+  turns: number;
+  /** Fresh input, cache writes included. */
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  costUsd: number;
+  billing: "api" | "subscription" | "mixed" | undefined;
+};
+
+/**
+ * ### TeamUsage
+ *
+ * What `GET /api/teams/[id]/usage` answers: the team's usage in the last
+ * {@link USAGE_RECENT_DAYS} days and ever, and each piece of work's by its
+ * lead's id. Turns whose usage the provider did not report are not counted,
+ * and deleted sessions' turns are gone.
+ */
+export type TeamUsage = { recent: UsageSum; total: UsageSum; byWork: Record<string, UsageSum> };
+
+/**
+ * ### USAGE_RECENT_DAYS
+ *
+ * How many days back a team's "recent" usage goes.
+ */
+export const USAGE_RECENT_DAYS = 7;
+
+const DAY_MS = 86_400_000;
+
+function sum(records: ReadonlyArray<TurnUsageRecord>): UsageSum {
+  const total: UsageSum = { turns: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, costUsd: 0, billing: undefined };
+  for (const { usage } of records) {
+    total.turns += 1;
+    total.inputTokens += usage.inputTokens + usage.cacheWriteTokens;
+    total.outputTokens += usage.outputTokens;
+    total.cacheReadTokens += usage.cacheReadTokens;
+    total.costUsd += usage.costUsd;
+    total.billing = total.billing === undefined || total.billing === usage.billing ? usage.billing : "mixed";
+  }
+  return total;
+}
+
+/**
+ * ### teamUsage
+ *
+ * @param records - The finished turns of the team's sessions (see {@link teamSessions}).
+ * @param now - Epoch milliseconds; "recent" counts back from it.
+ * @returns The team's usage; a sub-agent's turns count toward the piece of work it belongs to.
+ */
+export function teamUsage(teamId: string, agents: ReadonlyArray<Agent>, records: ReadonlyArray<TurnUsageRecord>, now: number): TeamUsage {
+  const workOf = new Map<string, string>();
+  for (const lead of assignmentsOf(teamId, agents)) {
+    workOf.set(lead.id, lead.id);
+    for (const member of teamOf(lead, [...agents])) workOf.set(member.agent.id, lead.id);
+  }
+  const mine = records.filter((record) => workOf.has(record.agentId));
+  const byWork: Record<string, UsageSum> = {};
+  for (const leadId of new Set(workOf.values())) {
+    const turns = mine.filter((record) => workOf.get(record.agentId) === leadId);
+    if (turns.length > 0) byWork[leadId] = sum(turns);
+  }
+  return { recent: sum(mine.filter((record) => record.endedAt >= now - USAGE_RECENT_DAYS * DAY_MS)), total: sum(mine), byWork };
 }

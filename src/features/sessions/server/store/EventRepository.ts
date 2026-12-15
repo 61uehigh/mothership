@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { AgentEventRecord } from "@/features/sessions/model/Agent";
+import type { AgentEventRecord, TurnUsageRecord } from "@/features/sessions/model/Agent";
 import type { UsageTotals } from "@/features/sessions/model/AgentEvents";
 import { optionalString, parseUsageTotals, toEvent } from "@/features/sessions/server/store/rows";
 
@@ -64,6 +64,28 @@ export class EventRepository {
       )
       .get(agentId);
     return optionalString(row?.output);
+  }
+
+  /**
+   * ### turnUsage
+   *
+   * Reads only the finished turns' usage, not the whole event log.
+   *
+   * @returns What each finished turn of `agentIds` used, oldest first; turns with no known usage are left out.
+   */
+  turnUsage(agentIds: ReadonlyArray<string>): Array<TurnUsageRecord> {
+    if (agentIds.length === 0) return [];
+    const rows = this.#db
+      .prepare(
+        `SELECT agent_id, json_extract(payload, '$.usage') AS usage, created_at FROM events
+         WHERE agent_id IN (${agentIds.map(() => "?").join(", ")}) AND json_extract(payload, '$.type') = 'done'
+         ORDER BY id`,
+      )
+      .all(...agentIds);
+    return rows.flatMap((row) => {
+      const usage = parseUsageTotals(row.usage);
+      return usage === undefined ? [] : [{ agentId: row.agent_id as string, usage, endedAt: Number(row.created_at) }];
+    });
   }
 
   /**
