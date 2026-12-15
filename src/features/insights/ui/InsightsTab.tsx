@@ -35,6 +35,7 @@ const KIND_LABEL = {
   changes: "insights.kind.changes",
   compare: "insights.kind.compare",
   graph: "insights.kind.graph",
+  team: "insights.kind.team",
   inbox: "insights.kind.inbox",
   file: "insights.kind.file",
   pr: "insights.kind.pr",

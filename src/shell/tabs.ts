@@ -16,6 +16,7 @@ export type Tab =
   | { kind: "changes"; agentId: string }
   | { kind: "compare"; group: string }
   | { kind: "graph" }
+  | { kind: "team"; teamId: string; title: string }
   | { kind: "inbox"; questionId?: string }
   /** `line`: a 1-based line to show, from a link to it. */
   | { kind: "file"; root: string; path: string; line?: number }
@@ -72,6 +73,8 @@ export function tabKey(tab: Tab): string {
       return `${tab.kind}:${tab.agentId}`;
     case "compare":
       return `compare:${tab.group}`;
+    case "team":
+      return `team:${tab.teamId}`;
     case "file":
       return `file:${tab.root}:${tab.path}`;
     case "pr":
@@ -139,6 +142,7 @@ const tabSchema: z.ZodType<Tab> = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("changes"), agentId: text }),
   z.object({ kind: z.literal("compare"), group: text }),
   z.object({ kind: z.literal("graph") }),
+  z.object({ kind: z.literal("team"), teamId: text, title: z.string() }),
   z.object({ kind: z.literal("inbox"), questionId: text.optional() }),
   z.object({ kind: z.literal("file"), root: text, path: z.string(), line: z.number().int().positive().optional() }),
   z.object({ kind: z.literal("pr"), repo: z.string().regex(/^[^/\s]+\/[^/\s]+$/), number: z.number().int().positive() }),

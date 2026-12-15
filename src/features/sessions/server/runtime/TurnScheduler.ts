@@ -68,6 +68,8 @@ export class TurnScheduler {
   /** Settles when the agent's running turn has fully finished (its process exited). */
   readonly #turns = new Map<string, Promise<void>>();
   /** Agents stopped by the human: their queue waits until a new message arrives. */
+  /** Agents stopped by {@link TurnScheduler.stopAll} whose turn has not ended yet, with the agents stopped in the same halt. */
+  readonly #stoppedWith = new Map<string, ReadonlySet<string>>();
   readonly #paused = new Set<string>();
   /** mothership has begun stopping: no new turns, and turns that end now were cut off by it. */
   #shuttingDown = false;
@@ -158,6 +160,28 @@ export class TurnScheduler {
     this.#paused.add(agentId);
     controller.abort();
     return true;
+  }
+
+  /**
+   * ### stopAll
+   *
+   * Stops the running turns of `agentIds` as one halt (a team's "Stop all").
+   * Stopping them one by one would not halt them: a stopped sub-agent reports
+   * to its lead, and that report starts the lead again. So an agent stopped
+   * here sends no report to a sender that is also in `agentIds`; a report to
+   * anyone outside (the secretary, say) still goes.
+   *
+   * @returns How many turns were running.
+   */
+  stopAll(agentIds: ReadonlyArray<string>): number {
+    const together = new Set(agentIds);
+    let stopped = 0;
+    for (const agentId of agentIds) {
+      if (!this.#running.has(agentId)) continue;
+      this.#stoppedWith.set(agentId, together);
+      if (this.stop(agentId)) stopped++;
+    }
+    return stopped;
   }
 
   /**
@@ -299,6 +323,7 @@ export class TurnScheduler {
       })
       .catch((error: unknown) => console.error(`[mothership] could not record the end of a turn for ${agentId}`, error))
       .finally(() => {
+        this.#stoppedWith.delete(agentId);
         this.#running.delete(agentId);
         this.#turns.delete(agentId);
         // A finished turn frees a slot; give it to whichever agent has waited longest.
@@ -318,10 +343,13 @@ export class TurnScheduler {
         // No report: the sender is being stopped too, and Continue resumes this turn with the same sender.
         this.#setStatus(agentId, "interrupted", true);
         return;
-      case "stopped":
+      case "stopped": {
         this.#setStatus(agentId, "interrupted");
-        this.#report(agentId, message, "The human stopped this agent's work.");
+        // Stopped together with its sender (`stopAll`): a report would start the sender again.
+        const together = this.#stoppedWith.get(agentId);
+        if (message.senderId === undefined || together?.has(message.senderId) !== true) this.#report(agentId, message, "The human stopped this agent's work.");
         return;
+      }
       case "done":
         this.#setStatus(agentId, "idle");
         this.#report(agentId, message, output || "(no output)");

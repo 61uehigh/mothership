@@ -18,6 +18,7 @@ import {
   Mail,
   MessageSquare,
   Network,
+  Users,
   NotebookPen,
   NotebookText,
   Settings,
@@ -71,6 +72,7 @@ import type { SectionId, Tab, TabKind } from "@/shell/tabs";
 import type { Agent } from "@/features/sessions/model/Agent";
 import { InsightsTab } from "@/features/insights/ui/InsightsTab";
 import { sessionName } from "@/features/sessions/ui/sessionName";
+import { TeamTab } from "@/features/teams/ui/TeamTab";
 import { SecretaryBoard } from "@/features/teams/ui/SecretaryBoard";
 import { DebugTab } from "@/features/feedback/ui/DebugTab";
 import { InboxPane } from "@/features/inbox/ui/InboxPane";
@@ -133,6 +135,7 @@ export const TABS: { [K in TabKind]: TabEntry<K> } = {
     },
   },
   compare: { icon: GitCompare, title: (_, ctx) => ctx.t("tab.compare"), render: (tab) => <CompareView key={tab.group} group={tab.group} /> },
+  team: { icon: Users, title: (tab, ctx) => tab.title || ctx.t("section.teams"), render: (tab) => <TeamTab key={tab.teamId} teamId={tab.teamId} /> },
   graph: { icon: Network, title: (_, ctx) => ctx.t("tab.graph"), render: () => <GraphTab /> },
   inbox: { icon: MessageCircleQuestion, title: (_, ctx) => ctx.t("tab.questions"), render: (tab) => <QuestionsView focusId={tab.questionId} /> },
   file: { icon: FileCode2, title: (tab) => basename(tab.path), render: (tab) => <FileTab key={`${tab.root}:${tab.path}`} tab={tab} /> },

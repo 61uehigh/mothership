@@ -52,7 +52,8 @@ function summaryText(t: Translate, { working, needsYou, total }: TeamSummary): s
  * ({@link SecretaryRow}): each team, the work given to it (one lead
  * session per piece of work, latest activity first), and under each lead the
  * sub-agents it created. A team's row sums its work up ("2 working · 1 needs
- * you") and its + starts new work for it. Sessions that belong to a team
+ * you"), opens the team's tab, and its + starts new work for it; the arrow
+ * beside it folds its work away. Sessions that belong to a team
  * are listed here instead of under Sessions; archived ones are in Sessions'
  * Archived group, with every other archived session. A click previews a
  * session; a double click pins its tab.
@@ -69,6 +70,7 @@ export function TeamsPane() {
   // Without the teams (still loading, or the file can't be read) work is still listed, under its team's id.
   const groups = useMemo(() => teamGroups(teams.data?.teams ?? [], agents), [teams.data, agents]);
   const activeAgent = workbench.active?.tab.kind === "session" ? workbench.active.tab.agentId : undefined;
+  const activeTeam = workbench.active?.tab.kind === "team" ? workbench.active.tab.teamId : undefined;
   const openManage = () => openSettingsPage("workspace/teams", () => workbench.open({ kind: "settings" }));
 
   function archive(agent: Agent) {
@@ -177,18 +179,24 @@ export function TeamsPane() {
               </button>
             </span>
           )}
-          <button
-            type="button"
-            aria-expanded={open}
-            title={team === undefined ? t("teams.pane.removedTeamTitle") : team.charter === "" ? undefined : team.charter}
-            onClick={() => toggleFolded(teamId)}
-            className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left ${ROW_HOVER}`}
-          >
-            <ChevronRight size={12} aria-hidden className={`shrink-0 text-zinc-500 transition-transform ${open ? "rotate-90" : ""}`} />
-            <span className={`min-w-0 truncate text-[13px] font-medium ${team === undefined ? "italic text-zinc-500" : ""}`}>{name}</span>
-            {chip !== undefined && <span className="shrink-0 rounded-full bg-zinc-200 px-1.5 text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">{chip}</span>}
-            <span className={`ml-auto shrink-0 whitespace-nowrap text-[11px] ${summary.needsYou > 0 ? "text-amber-600 dark:text-amber-400" : "text-zinc-500"}`}>{summaryText(t, summary)}</span>
-          </button>
+          <div className={`flex items-center rounded-md ${activeTeam === teamId ? SELECTED_ROW : ROW_HOVER}`}>
+            <button type="button" aria-expanded={open} aria-label={t("teams.pane.foldTeam", { name })} onClick={() => toggleFolded(teamId)} className="shrink-0 py-1.5 pl-2 pr-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
+              <ChevronRight size={12} aria-hidden className={`transition-transform ${open ? "rotate-90" : ""}`} />
+            </button>
+            <button
+              type="button"
+              title={team === undefined ? t("teams.pane.removedTeamTitle") : team.charter === "" ? t("teams.pane.openTeam", { name }) : team.charter}
+              // A team whose settings are gone has no page; its work is still listed below.
+              disabled={team === undefined}
+              onClick={() => workbench.open({ kind: "team", teamId, title: name }, { preview: true })}
+              onDoubleClick={() => workbench.open({ kind: "team", teamId, title: name })}
+              className="flex min-w-0 flex-1 items-center gap-1.5 py-1 pr-2 text-left"
+            >
+              <span className={`min-w-0 truncate text-[13px] font-medium ${team === undefined ? "italic text-zinc-500" : ""}`}>{name}</span>
+              {chip !== undefined && <span className="shrink-0 rounded-full bg-zinc-200 px-1.5 text-[10px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">{chip}</span>}
+              <span className={`ml-auto shrink-0 whitespace-nowrap text-[11px] ${summary.needsYou > 0 ? "text-amber-600 dark:text-amber-400" : "text-zinc-500"}`}>{summaryText(t, summary)}</span>
+            </button>
+          </div>
         </div>
         {open &&
           (assignments.length === 0 ? (

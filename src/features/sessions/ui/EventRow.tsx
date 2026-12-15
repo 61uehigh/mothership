@@ -6,17 +6,9 @@ import { IMPORT_SOURCE_LABELS } from "@/features/sessions/model/Import";
 import { useFormat } from "@/ui/i18n/format";
 import { useT } from "@/ui/i18n/useT";
 import type { Translate } from "@/ui/i18n/translate";
+import { compactTokens, dollars } from "@/ui/usageNumbers";
 
-/** A token count in a few characters: 950, 12.3k, 1.2M. */
-function tokens(count: number): string {
-  if (count < 1000) return String(count);
-  if (count < 1_000_000) return `${(count / 1000).toFixed(count < 10_000 ? 1 : 0)}k`;
-  return `${(count / 1_000_000).toFixed(1)}M`;
-}
-
-function dollars(amount: number): string {
-  return amount < 0.01 ? "<$0.01" : `$${amount.toFixed(2)}`;
-}
+const tokens = compactTokens;
 
 /** A failed turn mothership framed itself, in the chosen language; the provider's own reason stays as it is. */
 function turnFailureText(t: Translate, failure: TurnFailure): string {
