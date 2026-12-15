@@ -84,6 +84,8 @@ export function useNewAgentForm(draft: NewAgentDraft | undefined): NewAgentForm 
   // An empty folder falls back to the default folder.
   const [lastRepo, setLastRepo] = useStoredState(LAST_REPO_KEY, "", parseLastRepo);
   const [repo, setRepo] = useState(() => draft?.repo ?? lastRepo);
+  /** The folder the form had before a team's folder replaced it. */
+  const repoBeforeTeam = useRef<string | undefined>(undefined);
   const [worktree, setWorktree] = useState(draft?.worktree ?? false);
   const [compare, setCompare] = useState(false);
   const [allowGit, setAllowGit] = useState(false);
@@ -140,7 +142,15 @@ export function useNewAgentForm(draft: NewAgentDraft | undefined): NewAgentForm 
     // The team's lead wins over your default lead, which may still be on its way.
     leadPicked.current = true;
     setLead(team.lead);
-    setRepo(team.folder);
+    // A team with no folder of its own works where this piece of work is: the folder you had stays,
+    // and one an earlier pick of a team put there goes back to what it replaced.
+    if (team.folder !== undefined) {
+      repoBeforeTeam.current ??= repo;
+      setRepo(team.folder);
+    } else if (repoBeforeTeam.current !== undefined) {
+      setRepo(repoBeforeTeam.current);
+      repoBeforeTeam.current = undefined;
+    }
     setMcp(team.mcp);
     setWorktree(team.worktree);
     setAllowGit(team.allowGit);

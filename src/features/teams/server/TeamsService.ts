@@ -15,8 +15,8 @@ import { HttpError } from "@/platform/http/HttpError";
 export type TeamLeadSession = {
   name: string;
   lead: LeadChoice;
-  /** The folder to work in (a worktree of it when `worktree`). */
-  folder: string;
+  /** The folder to work in (a worktree of it when `worktree`); `undefined` for your default folder. */
+  folder: string | undefined;
   mcp: Array<string> | undefined;
   worktree: boolean;
   allowGit: boolean;
@@ -103,12 +103,13 @@ export class TeamsService {
    * @throws HttpError 404 `team-not-found`.
    */
   update(id: string, change: TeamChange): Promise<Team> {
-    const { notes, archived, mcp, ...fields } = change;
+    const { notes, archived, mcp, folder, ...fields } = change;
     const now = Date.now();
     return this.#store.update(id, (team) => ({
       ...team,
       // Only keys being changed: `partial()` leaves the others out, and an explicit `undefined` must not erase a value.
       ...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)),
+      folder: folder === undefined ? team.folder : (folder ?? undefined),
       mcp: mcp === undefined ? team.mcp : (mcp ?? undefined),
       notes: notes === undefined ? team.notes : editedNotes(team.notes, notes, now, randomUUID),
       archivedAt: archived === undefined ? team.archivedAt : archived ? (team.archivedAt ?? now) : undefined,
@@ -120,7 +121,8 @@ export class TeamsService {
    *
    * Gives the team one piece of work: a new top-level lead session made from
    * the team's settings, briefed with its charter and notes, whose first
-   * message is the task.
+   * message is the task. It works in the folder the work names, else the
+   * team's, else your default folder.
    *
    * @param sender - The agent handing the work over, which gets the lead's result reported back; `undefined` when you do.
    * @returns The lead session.

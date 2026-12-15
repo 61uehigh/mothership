@@ -33,8 +33,8 @@ type Draft = {
 
 function draftOf(team: Team | undefined, lead: LeadChoice): Draft {
   if (team === undefined) return { name: "", charter: "", folder: "", lead, mcp: undefined, worktree: true, allowGit: false, notes: [] };
-  const { name, charter, folder, mcp, worktree, allowGit } = team;
-  return { name, charter, folder, lead: team.lead, mcp, worktree, allowGit, notes: team.notes.map((note) => ({ key: note.id, id: note.id, text: note.text })) };
+  const { name, charter, mcp, worktree, allowGit } = team;
+  return { name, charter, folder: team.folder ?? "", lead: team.lead, mcp, worktree, allowGit, notes: team.notes.map((note) => ({ key: note.id, id: note.id, text: note.text })) };
 }
 
 /** A team's settings as a form: a new team when `team` is left out. Notes are edited only on a team that exists. */
@@ -105,6 +105,7 @@ function TeamForm({
       <label className="flex flex-col gap-1 text-xs text-zinc-500">
         {t("settings.teams.folder")}
         <FolderField className={`${FIELD_CLASS} font-mono`} value={draft.folder} onChange={(folder) => set({ folder })} onError={setError} />
+        <span>{t("settings.teams.folderHint")}</span>
       </label>
 
       <LeadPicker value={draft.lead} onChange={(lead) => set({ lead })} options={leadOptions} lead onOpenSettings={onOpenAgents} />
@@ -183,7 +184,7 @@ function TeamForm({
         </p>
       )}
       <div className="flex items-center gap-2">
-        <button type="submit" disabled={saving || draft.name.trim() === "" || draft.folder.trim() === ""} className={SETTINGS_SAVE_BUTTON}>
+        <button type="submit" disabled={saving || draft.name.trim() === ""} className={SETTINGS_SAVE_BUTTON}>
           {team === undefined ? t("settings.teams.create") : t("settings.save")}
         </button>
         <button type="button" disabled={saving} className={SETTINGS_BUTTON} onClick={onDone}>
@@ -248,9 +249,13 @@ export function TeamsEditor({ onOpenAgents }: { onOpenAgents: () => void }) {
                 {team.paused && <span className="shrink-0 rounded-full bg-amber-100 px-1.5 text-[10px] text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">{t("settings.teams.paused")}</span>}
               </p>
               {team.charter !== "" && <p className="line-clamp-2 whitespace-pre-wrap text-xs text-zinc-500">{team.charter}</p>}
-              <p className="mt-1 truncate font-mono text-[11px] text-zinc-500" title={team.folder}>
-                {team.folder}
-              </p>
+              {team.folder === undefined ? (
+                <p className="mt-1 truncate text-[11px] text-zinc-500">{t("settings.teams.anyFolder")}</p>
+              ) : (
+                <p className="mt-1 truncate font-mono text-[11px] text-zinc-500" title={team.folder}>
+                  {team.folder}
+                </p>
+              )}
               <p className="truncate text-[11px] text-zinc-500">{summary(team)}</p>
             </div>
             {isArchived ? (

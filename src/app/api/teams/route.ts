@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { errorResponse, parseBody } from "@/app/api/_lib/http";
-import { requiredFolderSchema } from "@/app/api/_lib/folderSchema";
+import { optionalFolderSchema } from "@/app/api/_lib/folderSchema";
 import { getTeams, mcpConfig } from "@/composition/server";
 import { newTeamSchema, type TeamsView } from "@/features/teams/model/Team";
 
@@ -26,12 +26,12 @@ export async function GET(): Promise<Response> {
 /**
  * ### POST
  *
- * Creates a team (`NewTeam`); its folder must exist.
+ * Creates a team (`NewTeam`); its folder, when it has one, must exist.
  *
  * @returns The new `Team`, 201.
  */
 export async function POST(request: Request): Promise<Response> {
-  const body = await parseBody(request, newTeamSchema.extend({ folder: requiredFolderSchema }));
+  const body = await parseBody(request, newTeamSchema.extend({ folder: optionalFolderSchema }));
   if (body instanceof Response) return body;
   try {
     return Response.json(await getTeams().create(body), { status: 201 });

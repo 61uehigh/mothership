@@ -26,10 +26,3 @@ export const folderSchema = z
  * {@link folderSchema} where empty or absent means "use the default folder", parsed as `undefined`.
  */
 export const optionalFolderSchema = folderSchema.optional().transform((dir) => (dir === "" ? undefined : dir));
-
-/**
- * ### requiredFolderSchema
- *
- * {@link folderSchema} that must name a folder: empty is refused, with the code `folder-missing`.
- */
-export const requiredFolderSchema = folderSchema.refine((dir) => dir !== "", { message: "Choose a folder", params: { code: "folder-missing" } });
