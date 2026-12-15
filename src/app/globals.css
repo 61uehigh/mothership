@@ -61,3 +61,21 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
+
+/* Agent graph: the edge above an agent that is working moves from its parent towards it. */
+@keyframes graph-edge-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+.graph-edge-flow {
+  stroke-dasharray: 6 3;
+  animation: graph-edge-flow 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graph-edge-flow {
+    animation: none;
+  }
+}
