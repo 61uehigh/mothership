@@ -7,6 +7,7 @@ export const shellEn = {
   // Sections, as named in the sidebars, their headers, and full-size tabs.
   "section.inbox": "Inbox",
   "section.todos": "Todo",
+  "section.teams": "Teams",
   "section.sessions": "Sessions",
   "section.files": "Explorer",
   "section.github": "GitHub",
@@ -211,6 +212,7 @@ export const shellEn = {
 export const shellKo: Record<keyof typeof shellEn, string> = {
   "section.inbox": "수신함",
   "section.todos": "할 일",
+  "section.teams": "팀",
   "section.sessions": "세션",
   "section.files": "탐색기",
   "section.github": "GitHub",

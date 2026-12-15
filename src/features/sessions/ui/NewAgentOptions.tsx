@@ -2,7 +2,8 @@
 
 import { AGENT_KINDS, AGENT_CAPABILITIES, AGENT_KIND_LABELS, kindsWith, namesOf } from "@/features/sessions/model/AgentEvents";
 import type { Role } from "@/features/sessions/model/Roles";
-import { FIELD_CLASS, nameFromTask, sessionNameMax } from "@/features/sessions/ui/newAgentFields";
+import { FIELD_CLASS } from "@/ui/fields";
+import { nameFromTask, sessionNameMax } from "@/features/sessions/ui/newAgentFields";
 import type { NewAgentForm } from "@/features/sessions/ui/useNewAgentForm";
 import { useT } from "@/ui/i18n/useT";
 
@@ -19,6 +20,7 @@ export function NewAgentOptions({
   roles,
   comparing,
   notARepo,
+  forTeam,
 }: {
   form: NewAgentForm;
   roles: Array<Role>;
@@ -26,6 +28,8 @@ export function NewAgentOptions({
   comparing: boolean;
   /** The folder was checked and is not in a git repository. */
   notARepo: boolean;
+  /** A team is picked: its sessions are leads, and a team's work is not a compare run. */
+  forTeam: boolean;
 }) {
   const t = useT();
   const { role, provider, worktree, allowGit, attempts, mcp } = form;
@@ -46,7 +50,7 @@ export function NewAgentOptions({
       <div className="flex flex-col gap-3 border-t border-zinc-200 p-2.5 dark:border-zinc-700">
         <label className="flex flex-col gap-1 text-xs text-zinc-500">
           {t("sessions.common.role")}
-          <select className={FIELD_CLASS} value={role} onChange={(e) => form.applyRole(e.target.value, roles)}>
+          <select className={FIELD_CLASS} value={role} disabled={forTeam} onChange={(e) => form.applyRole(e.target.value, roles)}>
             <option value="">{t("sessions.common.none")}</option>
             {roles.map((r) => (
               <option key={r.name} value={r.name}>
@@ -79,7 +83,7 @@ export function NewAgentOptions({
             {t("sessions.new.worktree")} <span className="text-xs text-zinc-500">{t("sessions.new.worktreeNote")}</span>
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={comparing} disabled={notARepo} onChange={(e) => form.setCompare(e.target.checked)} />
+            <input type="checkbox" checked={comparing} disabled={notARepo || forTeam} onChange={(e) => form.setCompare(e.target.checked)} />
             {t("sessions.common.compareRun")} <span className="text-xs text-zinc-500">{t("sessions.new.compareNote")}</span>
           </label>
           <label className="flex items-center gap-2">

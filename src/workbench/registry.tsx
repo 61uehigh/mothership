@@ -50,6 +50,7 @@ import { CalendarView } from "@/features/tools/calendar/ui/CalendarView";
 import { NuclinoDocTab } from "@/features/tools/nuclino/ui/NuclinoDocTab";
 import { MeetingTab } from "@/features/meetings/ui/MeetingTab";
 import { MeetingsPane } from "@/features/meetings/ui/MeetingsPane";
+import { TeamsPane } from "@/features/teams/ui/TeamsPane";
 import { TodoPane } from "@/features/todos/ui/TodoPane";
 import { TodoTab } from "@/features/todos/ui/TodoTab";
 import { DailyTab } from "@/features/todos/ui/DailyTab";
@@ -174,6 +175,7 @@ export function tabEntry<T extends Tab>(tab: T): TabEntry<T["kind"]> {
  * from `sectionLabel`.
  */
 export const SECTION_ENTRIES: Record<SectionId, { icon: ComponentType<BrandIconProps>; pane: () => ReactNode }> = {
+  teams: { ...SECTION_INFO.teams, pane: () => <TeamsPane /> },
   sessions: { ...SECTION_INFO.sessions, pane: () => <SessionsPane /> },
   files: { ...SECTION_INFO.files, pane: () => <FilesPane /> },
   github: { ...SECTION_INFO.github, pane: () => <GitHubPane /> },

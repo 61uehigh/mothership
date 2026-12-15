@@ -1,4 +1,4 @@
-import { BookOpen, Bot, FolderOpen, Inbox, ListTodo, NotebookPen, NotebookText } from "lucide-react";
+import { BookOpen, Bot, FolderOpen, Inbox, ListTodo, NotebookPen, NotebookText, Users } from "lucide-react";
 import type { ComponentType } from "react";
 import { DockerIcon, GitHubIcon, GmailIcon, GoogleCalendarIcon, KakaoTalkIcon, LinearIcon, SlackIcon, YouTubeMusicIcon, type BrandIconProps } from "@/ui/brandIcons";
 import { SECTIONS, type SectionId } from "@/shell/tabs";
@@ -13,6 +13,7 @@ import type { Locale, Translate } from "@/ui/i18n/translate";
 export const SECTION_INFO: Record<SectionId, { icon: ComponentType<BrandIconProps> }> = {
   inbox: { icon: Inbox },
   todos: { icon: ListTodo },
+  teams: { icon: Users },
   sessions: { icon: Bot },
   files: { icon: FolderOpen },
   github: { icon: GitHubIcon },
@@ -65,7 +66,7 @@ export type Sidebars = { left: Array<SectionId>; right: Array<SectionId> };
  *
  * Development work on the left, everyday work tools on the right.
  */
-export const DEFAULT_SIDEBARS: Sidebars = { left: ["inbox", "todos", "sessions", "github", "docker"], right: ["calendar", "gmail", "slack", "linear", "meetings", "nuclino", "kakaotalk", "youtubemusic"] };
+export const DEFAULT_SIDEBARS: Sidebars = { left: ["inbox", "todos", "teams", "sessions", "github", "docker"], right: ["calendar", "gmail", "slack", "linear", "meetings", "nuclino", "kakaotalk", "youtubemusic"] };
 
 /**
  * ### normalizeSidebars
@@ -87,8 +88,8 @@ export function normalizeSidebars(saved: unknown): Sidebars {
   return { left: side(left), right: side(right) };
 }
 
-/** Sections a layout saved before layouts listed the sections they knew of had seen. */
-const SECTIONS_BEFORE_TRACKING: ReadonlyArray<SectionId> = SECTIONS.filter((s) => s !== "todos");
+/** Sections a layout saved before layouts listed the sections they knew of had seen: every section but the ones added since. */
+const SECTIONS_BEFORE_TRACKING: ReadonlyArray<SectionId> = SECTIONS.filter((s) => s !== "todos" && s !== "teams");
 
 /**
  * ### withNewSections

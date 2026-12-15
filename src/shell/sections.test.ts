@@ -5,7 +5,12 @@ import { dropSection, moveSection, shiftSection, withNewSections, type Sidebars 
 describe("withNewSections", () => {
   it("adds a section new since the layout was saved after the one it follows by default", () => {
     const saved = { left: ["sessions", "inbox"] as const, right: ["slack"] as const };
-    expect(withNewSections({ left: [...saved.left], right: [...saved.right] }, undefined)).toEqual({ left: ["sessions", "inbox", "todos"], right: ["slack"] });
+    expect(withNewSections({ left: [...saved.left], right: [...saved.right] }, undefined)).toEqual({ left: ["sessions", "inbox", "todos", "teams"], right: ["slack"] });
+  });
+
+  it("puts Teams above Sessions in a layout saved before teams existed", () => {
+    const known = SECTIONS.filter((section) => section !== "teams");
+    expect(withNewSections({ left: ["inbox", "todos", "sessions"], right: [] }, known).left).toEqual(["inbox", "todos", "teams", "sessions"]);
   });
 
   it("leaves out sections the saved layout already knew of", () => {

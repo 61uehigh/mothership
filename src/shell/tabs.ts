@@ -106,7 +106,7 @@ export function tabKey(tab: Tab): string {
  * Every section; each can be stacked in a sidebar (see `Sidebars`) and opened
  * full size as a `section` tab.
  */
-export const SECTIONS = ["inbox", "todos", "sessions", "files", "github", "docker", "nuclino", "notion", "meetings", "linear", "slack", "calendar", "gmail", "kakaotalk", "youtubemusic"] as const;
+export const SECTIONS = ["inbox", "todos", "teams", "sessions", "files", "github", "docker", "nuclino", "notion", "meetings", "linear", "slack", "calendar", "gmail", "kakaotalk", "youtubemusic"] as const;
 
 /**
  * ### SectionId

@@ -2,13 +2,6 @@ import { SESSION_NAME_MAX } from "@/features/sessions/model/Agent";
 import { COMPARE_NAME_MAX } from "@/features/sessions/model/Compare";
 
 /**
- * ### FIELD_CLASS
- *
- * The class every text field, select, and textarea in the New session dialog shares.
- */
-export const FIELD_CLASS = "w-full rounded-md border border-zinc-300 bg-transparent px-2.5 py-1.5 text-sm dark:border-zinc-700";
-
-/**
  * ### DEFAULT_ROLE
  *
  * The role a new session gets unless you pick another under More options.
