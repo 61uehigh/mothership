@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The "mothership" MCP server every agent gets: lets agents create sub-agents,
-// message each other, and ask the human. Each tool call is forwarded to the
+// message each other, ask the human, and work with teams. Each tool call is forwarded to the
 // running app's /api/control, authenticated as the agent that launched it.
 //
 // Started by the runtime's TurnScheduler with MOTHERSHIP_URL and
@@ -114,6 +114,44 @@ server.registerTool(
     inputSchema: { label: z.string().describe("Short label, e.g. 'DEV-123' or 'PR #42'"), url: z.string() },
   },
   (args) => control("add_link", args),
+);
+
+server.registerTool(
+  "list_teams",
+  {
+    description:
+      "List the human's standing teams: id, name, charter (what it is responsible for), its folder if it has one, whether it is paused, " +
+      "and how much work it has in progress. For the secretary and team leads.",
+  },
+  () => control("list_teams"),
+);
+
+server.registerTool(
+  "assign_to_team",
+  {
+    description:
+      "Secretary only. Give a team one piece of work: starts a new lead session for the team, which plans it and creates its own workers. " +
+      "The lead's result is reported back to you as a new message when its turn ends, so end your turn instead of waiting. " +
+      "Send follow-ups for the same work with message_agent to the returned agentId. Returns the lead's id.",
+    inputSchema: {
+      teamId: z.string().describe("Team id from list_teams"),
+      name: z.string().describe("Short name for this piece of work, e.g. 'fix-login-test'"),
+      task: z.string().describe("Everything the lead needs: goal, context, constraints, what to report back"),
+      folder: z.string().optional().describe("Full path of the folder to work in. Needed for a team with no folder of its own; otherwise leave it out to use the team's."),
+    },
+  },
+  (args) => control("assign_to_team", args),
+);
+
+server.registerTool(
+  "add_team_note",
+  {
+    description:
+      "Team leads only. Add one line to your team's notes, which every later lead of the team reads at the start: " +
+      "a convention, a pitfall, where something lives. A fact for next time, not a log of what you did.",
+    inputSchema: { text: z.string().describe("One line, at most 500 characters") },
+  },
+  (args) => control("add_team_note", args),
 );
 
 await server.connect(new StdioServerTransport());

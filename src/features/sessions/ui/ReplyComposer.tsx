@@ -1,5 +1,6 @@
 "use client";
 
+import { sessionName } from "@/features/sessions/ui/sessionName";
 import { useState, type RefObject } from "react";
 import { formatBinding } from "@/shell/commands/keys";
 import type { Agent } from "@/features/sessions/model/Agent";
@@ -48,7 +49,7 @@ export function ReplyComposer({ agent, ref }: { agent: Agent; ref: RefObject<HTM
           className="block min-h-14 w-full resize-none bg-transparent px-3.5 py-2.5 text-sm outline-none"
           rows={2}
           placeholder={
-            suggestion ?? (agent.status === "running" ? t("sessions.composer.queuedPlaceholder") : t("sessions.composer.placeholder", { name: agent.name }))
+            suggestion ?? (agent.status === "running" ? t("sessions.composer.queuedPlaceholder") : t("sessions.composer.placeholder", { name: sessionName(agent, t) }))
           }
           value={draft}
           onChange={(e) => setDraft(e.target.value)}

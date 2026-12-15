@@ -87,10 +87,10 @@ function DefaultFolderForm({ view, onSave }: { view: SettingsView; onSave: (fold
   );
 }
 
-/** Who leads new sessions; the New session dialog starts with it and saves the lead you start with. */
-function DefaultLeadForm({ view, onSave }: { view: SettingsView; onSave: (lead: LeadChoice) => Promise<string | undefined> }) {
+/** A backend, model, and effort to save: who leads new sessions (the New session dialog starts with it and saves the lead you start with), or what runs the secretary. */
+function LeadForm({ view, saved, onSave }: { view: SettingsView; saved: LeadChoice; onSave: (lead: LeadChoice) => Promise<string | undefined> }) {
   const t = useT();
-  const [lead, setLead] = useState<LeadChoice>(view.lead);
+  const [lead, setLead] = useState<LeadChoice>(saved);
   const options = useJson<LeadOptions>("/api/leads").data;
   const { state, save } = useSave(onSave);
   const check = view.agents[lead.provider];
@@ -149,7 +149,7 @@ function DefaultLeadForm({ view, onSave }: { view: SettingsView; onSave: (lead: 
         </ul>
       )}
       <div className="flex items-center gap-2">
-        <button type="submit" disabled={state.busy || sameLead(lead, view.lead)} className={SETTINGS_SAVE_BUTTON}>
+        <button type="submit" disabled={state.busy || sameLead(lead, saved)} className={SETTINGS_SAVE_BUTTON}>
           {t("settings.save")}
         </button>
         <SaveStatus state={state} />
@@ -217,7 +217,15 @@ export function AgentsPage({ view, send, saveSecret, recheck }: SettingsPageCont
         title={t("settings.agents.defaultLead")}
         description={t("settings.agents.defaultLeadDescription")}
       >
-        <DefaultLeadForm view={view} onSave={(lead) => send("/api/settings", "PATCH", { lead })} />
+        <LeadForm view={view} saved={view.lead} onSave={(lead) => send("/api/settings", "PATCH", { lead })} />
+      </PageSection>
+      <PageSection title={t("settings.agents.secretary")} description={t("settings.agents.secretaryDescription")}>
+        <LeadForm view={view} saved={view.secretary.lead} onSave={(lead) => send("/api/settings", "PATCH", { secretary: { lead } })} />
+        <SettingToggle
+          checked={view.secretary.askFirst}
+          label={t("settings.agents.secretaryAskFirst")}
+          onSave={(on) => send("/api/settings", "PATCH", { secretary: { askFirst: on } })}
+        />
       </PageSection>
       <PageSection
         title={t("settings.agents.afterRestart")}

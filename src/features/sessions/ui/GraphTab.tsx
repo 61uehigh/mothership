@@ -92,6 +92,7 @@ export function GraphTab() {
           <AgentGraph
             agents={shown}
             groups={groups}
+            hubId={shown.find((agent) => agent.origin === "secretary")?.id}
             fitWidth={roomWidth}
             messages={messages}
             questions={questions}

@@ -1,9 +1,11 @@
 "use client";
 
-import { GitBranch, Network, Square, FileDiff } from "lucide-react";
+import { GitBranch, MessageSquarePlus, Network, Square, FileDiff } from "lucide-react";
+import { startNewConversation } from "@/shell/secretary";
 import { formatBinding } from "@/shell/commands/keys";
 import { useWorkbenchActions } from "@/shell/workbenchContext";
 import type { Agent } from "@/features/sessions/model/Agent";
+import { sessionName } from "@/features/sessions/ui/sessionName";
 import { StatusLabel } from "@/features/sessions/ui/StatusLabel";
 import { agentModelLabel, stopTurn } from "@/features/sessions/ui/sessionActions";
 import { useT } from "@/ui/i18n/useT";
@@ -13,7 +15,7 @@ import { useT } from "@/ui/i18n/useT";
  *
  * The session tab's top bar: name, status, provider and model, worktree
  * branch, and buttons for the team graph, the worktree's changes, and
- * stopping a running turn.
+ * stopping a running turn; for the secretary, also New conversation.
  */
 export function SessionHeader({
   agent,
@@ -39,7 +41,7 @@ export function SessionHeader({
   const workbench = useWorkbenchActions();
   return (
     <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-zinc-200 px-4 py-2 dark:border-zinc-800">
-      <h2 className="truncate font-semibold">{agent.name}</h2>
+      <h2 className="truncate font-semibold">{sessionName(agent, t)}</h2>
       <StatusLabel agent={agent} turns={turns} queued={queued} waiting={waiting} />
       <span className="font-mono text-[11px] text-zinc-500">{agentModelLabel(agent)}</span>
       {agent.worktree !== undefined && (
@@ -66,6 +68,17 @@ export function SessionHeader({
             onClick={() => workbench.open({ kind: "changes", agentId: agent.id })}
           >
             <FileDiff size={13} aria-hidden /> {t("sessions.header.changes")}
+          </button>
+        )}
+        {agent.origin === "secretary" && (
+          <button
+            type="button"
+            title={t("secretary.newConversationTitle")}
+            disabled={agent.status === "running" || agent.sessionRef === undefined}
+            className="flex items-center gap-1 rounded px-2 py-1 text-xs text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            onClick={() => void startNewConversation(t)}
+          >
+            <MessageSquarePlus size={13} aria-hidden /> {t("secretary.newConversation")}
           </button>
         )}
         {agent.status === "running" && (

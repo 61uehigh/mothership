@@ -69,6 +69,8 @@ export const API_ERROR_CODES = [
   "team-paused",
   "teams-file-invalid",
   "teams-file-unreadable",
+  "secretary-kept",
+  "secretary-no-sub-agents",
   "desktop-unsupported",
   "vscode-missing",
   "docker-desktop-missing",

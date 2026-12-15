@@ -45,6 +45,9 @@ const MOTHERSHIP_TOOLS = {
   list_agents: "sessions.tool.listAgents",
   get_agent: "sessions.tool.getAgent",
   list_roles: "sessions.tool.listRoles",
+  list_teams: "sessions.tool.listTeams",
+  assign_to_team: "sessions.tool.assignToTeam",
+  add_team_note: "sessions.tool.addTeamNote",
 } as const;
 
 const isMothershipTool = (tool: string): tool is keyof typeof MOTHERSHIP_TOOLS => Object.hasOwn(MOTHERSHIP_TOOLS, tool);
@@ -166,8 +169,9 @@ export function describeTool(name: string, detail: string, workingDirectory: str
       const target =
         tool === "spawn_agent"
           ? [str(input, "name"), str(input, "role", "provider")].filter(Boolean).join(" · ")
-          : (str(input, "question", "status", "text", "label") ?? "");
-      return { ...base, icon: tool === "ask_human" ? MessageCircleQuestion : Bot, verb, target, input: tool === "spawn_agent" ? str(input, "task") : undefined };
+          : (str(input, "question", "status", "text", "label", "name") ?? "");
+      const hasTask = tool === "spawn_agent" || tool === "assign_to_team";
+      return { ...base, icon: tool === "ask_human" ? MessageCircleQuestion : Bot, verb, target, input: hasTask ? str(input, "task") : undefined };
     }
     // claude.ai connectors arrive as `claude_ai_Google_Calendar`.
     const service = server.replace(/^claude_ai_/, "").replaceAll("_", " ");

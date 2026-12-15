@@ -18,7 +18,7 @@ import type { WidgetResult } from "@/features/tools/model/Dashboard";
 import { hasEnvFile } from "@/features/settings/server/envFile";
 import { googleSignedIn, oauthClientProblem } from "@/features/settings/server/googleOAuthClient";
 import { whoAmI } from "@/features/settings/server/whoAmI";
-import { applySettingsPatch, readSettings, savedLead, updateSettings } from "@/features/settings/server/settingsFile";
+import { applySettingsPatch, readSettings, savedLead, savedSecretary, updateSettings } from "@/features/settings/server/settingsFile";
 import { hasEnvSecret } from "@/platform/envSecret";
 
 const secret = (name: string) => {
@@ -155,6 +155,7 @@ export class SettingsService {
       timezone: { chosen: settings.timezone, ...sidebar.timezone },
       defaultFolder: { chosen: settings.defaultFolder, fallback: workspaceDir() },
       lead: savedLead(settings),
+      secretary: savedSecretary(settings),
       autoContinue: settings.autoContinue,
       promptSuggestions: settings.promptSuggestions,
       inbox: settings.inbox,

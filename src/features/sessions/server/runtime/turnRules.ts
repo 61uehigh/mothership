@@ -27,18 +27,27 @@ export type TurnSlot = {
   canTakeWork: boolean;
   /** Turns running across all agents. */
   runningTurns: number;
+  /** The agent is the secretary, which a run slot is kept for. */
+  secretary: boolean;
+  /** A slot is being kept free: there is a secretary, it is another agent, and its turn is not running. */
+  slotKept: boolean;
 };
 
 /**
  * ### mayStartTurn
  *
+ * One slot is the secretary's: other agents leave it free while the
+ * secretary is not running, so what you say to the secretary never waits
+ * behind the teams' work.
+ *
  * @returns Whether the agent's next queued turn may start: one turn per agent,
  *   none while it is stopped (by you or a restart), held, or gone, and at most
- *   {@link MAX_CONCURRENT_TURNS} at once.
+ *   {@link MAX_CONCURRENT_TURNS} at once, one of them kept for the secretary.
  */
 export function mayStartTurn(slot: TurnSlot): boolean {
   if (slot.shuttingDown || slot.running || slot.paused || slot.waitsForContinue || slot.busy || !slot.canTakeWork) return false;
-  return slot.runningTurns < MAX_CONCURRENT_TURNS;
+  const open = MAX_CONCURRENT_TURNS - (slot.slotKept && !slot.secretary ? 1 : 0);
+  return slot.runningTurns < open;
 }
 
 /**

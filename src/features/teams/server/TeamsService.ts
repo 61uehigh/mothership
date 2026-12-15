@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Agent } from "@/features/sessions/model/Agent";
 import type { LeadChoice } from "@/features/sessions/model/Lead";
+import { noteRefusal } from "@/features/teams/model/Secretary";
 import { assignRefusal, editedNotes, teamBriefing, type NewTeam, type Team, type TeamChange, type TeamWork } from "@/features/teams/model/Team";
 import type { TeamStore } from "@/features/teams/server/TeamStore";
 import { HttpError } from "@/platform/http/HttpError";
@@ -114,6 +115,34 @@ export class TeamsService {
       notes: notes === undefined ? team.notes : editedNotes(team.notes, notes, now, randomUUID),
       archivedAt: archived === undefined ? team.archivedAt : archived ? (team.archivedAt ?? now) : undefined,
     }));
+  }
+
+  /**
+   * ### get
+   *
+   * @returns The team, or `undefined` when there is none with this id.
+   */
+  get(id: string): Promise<Team | undefined> {
+    return this.#store.get(id);
+  }
+
+  /**
+   * ### addNote
+   *
+   * Adds one line to the team's notes, for the lead of a piece of its work
+   * (`add_team_note`). You edit and delete notes in Settings.
+   *
+   * @returns The changed team.
+   * @throws HttpError 404 `team-not-found`; 409 with the reason from `noteRefusal`
+   *   (too long, a duplicate, or the list is full), worded for the agent.
+   */
+  addNote(teamId: string, text: string): Promise<Team> {
+    const note = text.trim();
+    return this.#store.update(teamId, (team) => {
+      const refusal = noteRefusal(team.notes, note);
+      if (refusal !== undefined) throw new HttpError(refusal, 409);
+      return { ...team, notes: [...team.notes, { id: randomUUID(), text: note, createdAt: Date.now() }] };
+    });
   }
 
   /**

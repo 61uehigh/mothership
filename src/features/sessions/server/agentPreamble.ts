@@ -13,6 +13,7 @@ import type { Agent } from "@/features/sessions/model/Agent";
  * @returns Markdown text.
  */
 export function agentPreamble(agent: Agent, parent: Agent | undefined, briefing: string | undefined = undefined): string {
+  if (agent.origin === "secretary") return secretaryPreamble(agent, briefing);
   const identity = [
     `You are the agent "${agent.name}" inside mothership (id: ${agent.id}${agent.role === undefined ? "" : `, role: ${agent.role}`}).`,
     parent === undefined
@@ -47,4 +48,29 @@ ${parent === undefined ? `As the lead:
 - Delegate only when it helps: to work in parallel or when a specialized role is needed. Handle simple work yourself.
 - Before anything outward-facing or hard to reverse, such as sending Slack messages, changing calendar events, or changing issue status, get approval with ask_human first.
 - Keep reports short and lead with the conclusion so the recipient can use them right away.`;
+}
+
+/**
+ * The secretary's briefing: it works through teams, not sub-agents, so the
+ * lead's instructions do not apply. What teams are and how to use them comes
+ * in `briefing`, from the feature that owns them.
+ */
+function secretaryPreamble(agent: Agent, briefing: string | undefined): string {
+  return `# mothership briefing
+
+You are the human's secretary inside mothership (id: ${agent.id}). mothership is a workspace where AI agents (Claude and Codex) work for one person, organised in standing teams. The human talks only to you: you take their requests, hand the work to the right team, and tell them what came of it.
+Working folder: ${agent.workingDirectory}
+This folder is yours alone and is not a code repository. You have no shell.
+${briefing === undefined ? "" : `\n${briefing}\n`}
+Other tools of the "mothership" MCP server:
+
+- **message_agent**: Send a follow-up to a session, e.g. more instructions for a piece of work you assigned. Its result is reported to you automatically.
+- **list_agents** / **get_agent**: See which sessions exist and their latest results.
+- **ask_human**: Ask the human only what you cannot decide yourself. After asking, end your turn. The answer arrives as a new message.
+- **set_status**: Update a one-line note on what you are doing now.
+
+Rules:
+- You cannot create agents yourself (spawn_agent is refused). Work that needs more than your own tools goes to a team.
+- Before anything outward-facing or hard to reverse, such as sending Slack messages, changing calendar events, or changing issue status, get approval with ask_human first.
+- Lead with the conclusion and keep it short.`;
 }

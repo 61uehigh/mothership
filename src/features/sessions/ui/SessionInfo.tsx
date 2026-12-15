@@ -208,7 +208,7 @@ export function SessionInfo({ agent }: { agent: Agent }) {
       )}
 
       <section className="flex flex-wrap gap-1.5 px-3 py-3">
-        {agent.archivedAt === undefined ? (
+        {agent.origin === "secretary" ? undefined : agent.archivedAt === undefined ? (
           <button type="button" className={ACTION} onClick={() => setArchived(agent.id, true, t)}>
             <Archive size={13} aria-hidden /> {t("sessions.common.archive")}
           </button>
@@ -217,9 +217,11 @@ export function SessionInfo({ agent }: { agent: Agent }) {
             <ArchiveRestore size={13} aria-hidden /> {t("sessions.common.restore")}
           </button>
         )}
-        <button type="button" className={`${ACTION} text-red-600 dark:text-red-400`} onClick={() => setDialog("delete")}>
-          <Trash2 size={13} aria-hidden /> {t("sessions.common.delete")}
-        </button>
+        {agent.origin !== "secretary" && (
+          <button type="button" className={`${ACTION} text-red-600 dark:text-red-400`} onClick={() => setDialog("delete")}>
+            <Trash2 size={13} aria-hidden /> {t("sessions.common.delete")}
+          </button>
+        )}
       </section>
 
       {dialog === "delete" && <DeleteSessionDialog agent={agent} onClose={() => setDialog(undefined)} />}

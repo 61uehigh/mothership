@@ -270,6 +270,7 @@ export class TurnScheduler {
   pump(agentId: string): void {
     const { store, emit } = this.#deps;
     const agent = store.agents.get(agentId);
+    const secretary = store.agents.withOrigin("secretary")?.id;
     const slot = {
       shuttingDown: this.#shuttingDown,
       running: this.#running.has(agentId),
@@ -278,6 +279,8 @@ export class TurnScheduler {
       busy: this.#deps.isBusy(agentId),
       canTakeWork: this.canTakeWork(agentId),
       runningTurns: this.#running.size,
+      secretary: secretary === agentId,
+      slotKept: secretary !== undefined && secretary !== agentId && !this.#running.has(secretary),
     };
     if (!mayStartTurn(slot)) return;
     const message = store.messages.takeNext(agentId);

@@ -1,5 +1,6 @@
 "use client";
 
+import { sessionName } from "@/features/sessions/ui/sessionName";
 import type { ReactNode } from "react";
 import { Bot, CircleQuestionMark, Headset, Sparkles, UserRound, Users } from "lucide-react";
 import type { Agent } from "@/features/sessions/model/Agent";
@@ -111,7 +112,7 @@ export function GraphNodeView({ subject, x, y, now, onSelect }: { subject: NodeS
       const Glyph = key === "needsYou" ? CircleQuestionMark : subject.kind === "hub" ? Headset : Bot;
       ring = STATUS_RING[key];
       glyph = <Glyph size={icon} aria-hidden className={key === "needsYou" ? "text-amber-600 dark:text-amber-300" : PROVIDER_ICON[agent.provider]} />;
-      name = agent.name;
+      name = sessionName(agent, t);
       pulse = key === "working";
       detail = (
         <>
@@ -139,7 +140,6 @@ export function GraphNodeView({ subject, x, y, now, onSelect }: { subject: NodeS
       <span className={NAME} title={name}>
         {name}
       </span>
-      {subject.kind === "hub" && <span className="rounded bg-violet-100 px-1 text-[10px] font-medium text-violet-700 dark:bg-violet-500/20 dark:text-violet-200">{t("sessions.graph.secretary")}</span>}
       {detail !== undefined && <span className={DETAIL}>{detail}</span>}
       {card !== undefined && (
         <div inert className="pointer-events-none absolute left-1/2 z-30 hidden -translate-x-1/2 text-left shadow-lg peer-hover:block peer-focus-visible:block" style={{ top: radius * 2 + 6 }}>
