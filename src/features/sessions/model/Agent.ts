@@ -95,9 +95,11 @@ export type Agent = {
  * ### AgentOrigin
  *
  * A session mothership started for one of its own features: `feedback` is a
- * session developer mode started from feedback on mothership's screen.
+ * session developer mode started from feedback on mothership's screen;
+ * `secretary` is the one session you talk to, which hands your requests to
+ * teams. There is one secretary, and it is never archived or deleted.
  */
-export type AgentOrigin = "feedback";
+export type AgentOrigin = "feedback" | "secretary";
 
 /**
  * ### Worktree
@@ -217,7 +219,7 @@ export type MessageKind = "message" | "report" | "system";
 export type AgentEventRecord = {
   id: number;
   agentId: string;
-  event: Exclude<AgentEvent, { type: "session" | "usage" }> | ImportNote;
+  event: Exclude<AgentEvent, { type: "session" | "usage" }> | ImportNote | FreshStartNote;
   createdAt: number;
 };
 
@@ -229,6 +231,15 @@ export type AgentEventRecord = {
  * continues a fork (the original stays untouched) or the same conversation.
  */
 export type ImportNote = { type: "imported"; from: AgentKind; forked: boolean };
+
+/**
+ * ### FreshStartNote
+ *
+ * Where a session's conversation was started afresh (the secretary's "New
+ * conversation"): what is above it stays as history, and the agent no longer
+ * remembers it.
+ */
+export type FreshStartNote = { type: "fresh_start" };
 
 /**
  * ### LiveUpdate

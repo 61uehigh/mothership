@@ -18,8 +18,8 @@ export async function GET(_request: Request, context: RouteContext<"/api/agents/
  * Permanently deletes the session, its history, and its worktree (unmerged
  * work included).
  *
- * @returns 204, 404 for an unknown agent, or 409 while it is running or when
- *   its worktree cannot be removed.
+ * @returns 204, 404 for an unknown agent, or 409 while it is running, when
+ *   its worktree cannot be removed, or for the secretary, which is never deleted.
  */
 export async function DELETE(_request: Request, context: RouteContext<"/api/agents/[id]">): Promise<Response> {
   const { id } = await context.params;

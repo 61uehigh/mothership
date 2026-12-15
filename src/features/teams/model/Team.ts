@@ -244,8 +244,8 @@ export function assignRefusal(team: Pick<Team, "paused" | "archivedAt">): "team-
  * ### teamBriefing
  *
  * What a team adds to its lead's first-turn briefing (`NewAgent.briefing`):
- * that it leads one piece of the team's work, the charter, and the team's
- * notes. English, since an agent reads it, not you.
+ * that it leads one piece of the team's work, the charter, the team's notes,
+ * and how to add to them. English, since an agent reads it, not you.
  *
  * @returns Markdown with its own heading.
  */
@@ -261,6 +261,8 @@ export function teamBriefing(team: Pick<Team, "name" | "charter" | "notes">): st
       ? "Team notes: none yet."
       : "Team notes (what earlier work on this team learned; check one against the code before relying on it):",
     ...team.notes.map((note) => `- ${note.text}`),
+    "",
+    `When you learn something the team's next lead must know (a convention, a pitfall, where something lives), add it with the mothership tool **add_team_note**: one line of at most ${TEAM_NOTE_MAX} characters, a fact, not a log of what you did. **list_teams** shows the other teams; you cannot give them work, so if another team should do something, say so in your report.`,
   );
   return lines.join("\n");
 }

@@ -588,6 +588,9 @@ export class AgentRuntime {
     input: Omit<NewAgent, "parentId" | "initialMessage" | "repo" | "compareGroup" | "teamId" | "briefing">,
     task: string,
   ): Promise<Agent> {
+    if (this.#store.agents.get(parentId)?.origin === "secretary") {
+      throw new RuntimeLimitError("The secretary does not create agents of its own. Give the work to a team with assign_to_team.", "secretary-no-sub-agents");
+    }
     let depth = 0;
     for (let a = this.#store.agents.get(parentId); a?.parentId !== undefined; a = this.#store.agents.get(a.parentId)) depth++;
     if (depth + 1 > MAX_DEPTH) {
@@ -719,7 +722,48 @@ export class AgentRuntime {
    * Permanently deletes the session. See {@link WorktreeOperations.deleteAgent}.
    */
   deleteAgent(agentId: string): Promise<void> {
+    this.#keepSecretary(agentId);
     return this.#worktrees.deleteAgent(agentId);
+  }
+
+  /** @throws {@link RuntimeLimitError} (`secretary-kept`) When `agentId` is the secretary, which is never archived or deleted. */
+  #keepSecretary(agentId: string): void {
+    if (this.#store.agents.get(agentId)?.origin === "secretary") {
+      throw new RuntimeLimitError("The secretary is always kept. Use New conversation to start it afresh.", "secretary-kept");
+    }
+  }
+
+  /**
+   * ### secretary
+   *
+   * @returns The secretary session (`Agent.origin`), or `undefined` before it is first made.
+   */
+  secretary(): Agent | undefined {
+    return this.#store.agents.withOrigin("secretary");
+  }
+
+  /**
+   * ### startAfresh
+   *
+   * Starts the session's conversation afresh: the provider conversation is
+   * forgotten, so the next turn begins from the briefing with `settings`. The
+   * history stays, ended by a `fresh_start` note. Used for the secretary,
+   * whose conversation would otherwise grow without end.
+   *
+   * @param settings - The backend, model, effort, and MCP servers from now on, and the briefing the next first turn gets.
+   * @returns The updated agent.
+   * @throws {@link RuntimeLimitError} (`session-running`) While its turn is running, which would write the old conversation back.
+   * @throws Error When the agent does not exist.
+   */
+  startAfresh(agentId: string, settings: Pick<Agent, "provider" | "model" | "effort" | "mcp"> & { briefing: string | undefined }): Agent {
+    const current = this.#store.agents.get(agentId);
+    if (current === undefined) throw new Error(`Unknown agent ${agentId}`);
+    if (this.#scheduler.isRunning(agentId)) throw new RuntimeLimitError("Stop the running turn before starting a new conversation.", "session-running");
+    const agent = this.#store.agents.startAfresh(agentId, settings);
+    // Nothing to mark off while it has not said anything yet.
+    if (current.sessionRef !== undefined) this.#emit({ type: "event", record: this.#store.events.insert(agentId, { type: "fresh_start" }) });
+    this.#emit({ type: "agent", agent });
+    return agent;
   }
 
   /**
@@ -732,6 +776,7 @@ export class AgentRuntime {
    * @throws Error When the agent does not exist.
    */
   setArchived(agentId: string, archived: boolean): Agent {
+    if (archived) this.#keepSecretary(agentId);
     if (archived) this.#scheduler.stop(agentId);
     const agent = this.#store.agents.setArchived(agentId, archived);
     this.#emit({ type: "agent", agent });

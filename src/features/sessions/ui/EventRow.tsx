@@ -80,6 +80,14 @@ export const EventRow = memo(function EventRow({ record }: { record: AgentEventR
           {event.failure === undefined ? `✗ ${event.message}` : turnFailureText(t, event.failure)}
         </div>
       );
+    case "fresh_start":
+      return (
+        <div className="flex items-center gap-3 py-2 text-[11px] text-zinc-500">
+          <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+          {t("sessions.event.freshStart")}
+          <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+        </div>
+      );
     case "imported":
       return (
         <div className="text-[11px] text-amber-600 dark:text-amber-400">

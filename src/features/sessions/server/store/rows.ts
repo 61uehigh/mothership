@@ -67,7 +67,18 @@ const eventSchema = z.discriminatedUnion("type", [
     z.object({ type: z.literal("subagent"), phase: z.literal("step"), id: z.string(), tool: z.string() }),
     z.object({ type: z.literal("subagent"), phase: z.literal("end"), id: z.string(), output: z.string(), failed: z.boolean() }),
   ]),
+  // Where the conversation was started afresh (see FreshStartNote).
+  z.object({ type: z.literal("fresh_start") }),
 ]);
+
+/**
+ * Every kind of event that is stored must be read back here: a kind added to
+ * `AgentEventRecord` and not to `eventSchema` fails to compile on this line,
+ * instead of making the session unreadable once such an event is stored.
+ * `imported` is left out: that note is made when a session is read, never stored.
+ */
+type StoredEventKind = Exclude<AgentEventRecord["event"]["type"], "imported">;
+true satisfies StoredEventKind extends z.infer<typeof eventSchema>["type"] ? true : never;
 
 /**
  * Parses and validates one JSON column of a row.
@@ -130,7 +141,7 @@ export function toAgent(row: Row): Agent {
     allowGit: Number(row.allow_git) === 1,
     stoppedByRestart: Number(row.stopped_by_restart) === 1,
     suggestion: optionalString(row.suggestion),
-    origin: row.origin === "feedback" ? "feedback" : undefined,
+    origin: row.origin === "feedback" || row.origin === "secretary" ? row.origin : undefined,
     teamId: optionalString(row.team_id),
   };
 }

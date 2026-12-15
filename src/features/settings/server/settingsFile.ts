@@ -6,6 +6,7 @@ import { CONNECTIONS, type ConnectionId, type ConnectionMode, type SettingsPatch
 import { DEFAULT_INBOX_RULES, inboxRulesSchema } from "@/features/inbox/model/Inbox";
 import { meetingCollectionSchema } from "@/features/meetings/model/Meetings";
 import { DEFAULT_LEAD, leadChoiceSchema, type LeadChoice } from "@/features/sessions/model/Lead";
+import { DEFAULT_SECRETARY_LEAD } from "@/features/teams/model/Secretary";
 import { isMissingFile } from "@/lib/errors";
 
 const file = () => dataPath(".mothership", "settings.json");
@@ -20,6 +21,8 @@ const fields = {
   defaultFolder: z.string().optional(),
   /** Who leads new sessions (Settings → Agents, and the New session dialog's last choice); Claude until chosen. A choice that can no longer lead is dropped. */
   lead: leadChoiceSchema.optional().catch(undefined),
+  /** The secretary (Settings → Agents → Secretary): what runs it (Claude Sonnet until chosen) and whether it asks before handing work to a team. */
+  secretary: z.object({ lead: leadChoiceSchema.optional().catch(undefined), askFirst: z.boolean().default(false) }).default({ askFirst: false }),
   /** Sessions stopped by an app restart continue on their own when mothership starts again; off until you turn it on. */
   autoContinue: z.boolean().default(false),
   /** Agents suggest your next prompt after a turn, shown in the reply box; on until you turn it off. */
@@ -79,6 +82,7 @@ const lenientSettingsSchema = z.object({
   setupDone: orDefault(fields.setupDone),
   defaultFolder: orDefault(fields.defaultFolder),
   lead: fields.lead,
+  secretary: orDefault(fields.secretary),
   autoContinue: orDefault(fields.autoContinue),
   promptSuggestions: orDefault(fields.promptSuggestions),
   developer: orDefault(fields.developer),
@@ -203,6 +207,10 @@ export function applySettingsPatch(current: StoredSettings, patch: SettingsPatch
     setupDone: patch.setupDone ?? current.setupDone,
     defaultFolder: patch.defaultFolder === undefined ? current.defaultFolder : patch.defaultFolder || undefined,
     lead: patch.lead === undefined ? current.lead : patch.lead,
+    secretary: {
+      lead: patch.secretary?.lead === undefined ? current.secretary.lead : patch.secretary.lead,
+      askFirst: patch.secretary?.askFirst ?? current.secretary.askFirst,
+    },
     autoContinue: patch.autoContinue ?? current.autoContinue,
     promptSuggestions: patch.promptSuggestions ?? current.promptSuggestions,
     developer: {
@@ -225,4 +233,17 @@ export function applySettingsPatch(current: StoredSettings, patch: SettingsPatch
 export function savedLead(settings: Pick<StoredSettings, "lead">): LeadChoice {
   const lead = settings.lead;
   return lead === undefined ? DEFAULT_LEAD : { provider: lead.provider, model: lead.model, effort: lead.effort };
+}
+
+/**
+ * ### savedSecretary
+ *
+ * @returns Your choices for the secretary: what runs it (your saved choice, else `DEFAULT_SECRETARY_LEAD`) and whether it asks before handing work to a team.
+ */
+export function savedSecretary(settings: Pick<StoredSettings, "secretary">): { lead: LeadChoice; askFirst: boolean } {
+  const lead = settings.secretary.lead;
+  return {
+    lead: lead === undefined ? DEFAULT_SECRETARY_LEAD : { provider: lead.provider, model: lead.model, effort: lead.effort },
+    askFirst: settings.secretary.askFirst,
+  };
 }

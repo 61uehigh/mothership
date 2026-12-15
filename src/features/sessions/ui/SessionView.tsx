@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useShell } from "@/shell/shellContext";
 import { useWorkbenchActions } from "@/shell/workbenchContext";
 import { useNow } from "@/ui/useNow";
@@ -12,6 +12,7 @@ import { MessageBubble } from "@/features/sessions/ui/MessageBubble";
 import { QuestionCard } from "@/features/sessions/ui/questions/QuestionCard";
 import { ReplyComposer } from "@/features/sessions/ui/ReplyComposer";
 import { RestartNotice } from "@/features/sessions/ui/RestartNotice";
+import { sessionName } from "@/features/sessions/ui/sessionName";
 import { SessionHeader } from "@/features/sessions/ui/SessionHeader";
 import { timelineItems, withToolRuns } from "@/features/sessions/ui/sessionTimeline";
 import { leadOf, nativeSubagents, teamOf } from "@/features/sessions/ui/team";
@@ -30,9 +31,12 @@ const FOLLOW_SLACK_PX = 80;
  * The center tab for one agent session, styled after Claude Code: the
  * conversation (messages, tool calls, results), open questions inline, and a
  * composer. Session details live in the foldable details column beside it
- * (`SessionInfo`).
+ * (`SessionInfo`). The secretary's conversation also shows the open
+ * questions of every other session, since it is the one place you talk.
+ *
+ * @param banner - Shown between the header and the conversation, e.g. the secretary's teams.
  */
-export function SessionView({ agent }: { agent: Agent }) {
+export function SessionView({ agent, banner }: { agent: Agent; banner?: ReactNode }) {
   const t = useT();
   const { agents, questions } = useShell();
   const workbench = useWorkbenchActions();
@@ -41,7 +45,14 @@ export function SessionView({ agent }: { agent: Agent }) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const agentsById = useMemo(() => new Map(agents.map((a) => [a.id, a])), [agents]);
-  const open = questions.filter((q) => q.agentId === agent.id && q.status === "open");
+  // You talk only to the secretary, so every session's questions come to its conversation, oldest first.
+  const secretary = agent.origin === "secretary";
+  const open = questions.filter((q) => q.status === "open" && (secretary || q.agentId === agent.id)).sort((a, b) => a.createdAt - b.createdAt);
+
+  const senderName = (id: string | undefined) => {
+    const sender = id === undefined ? undefined : agentsById.get(id);
+    return sender === undefined ? undefined : sessionName(sender, t);
+  };
 
   const items = useMemo(() => withToolRuns(timelineItems(messages, events)), [messages, events]);
   // Follows new items only while you are at the bottom, so a running agent never pulls you away from history you are reading.
@@ -65,7 +76,8 @@ export function SessionView({ agent }: { agent: Agent }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <SessionHeader agent={agent} turns={turns} queued={queued} waiting={open.length > 0} teamSize={teamSize} working={working} />
+      <SessionHeader agent={agent} turns={turns} queued={queued} waiting={open.some((q) => q.agentId === agent.id)} teamSize={teamSize} working={working} />
+      {banner}
 
       {lead.id !== agent.id && (
         <button
@@ -98,7 +110,7 @@ export function SessionView({ agent }: { agent: Agent }) {
               </button>
             </p>
           )}
-          {loaded && items.length === 0 && <p className="text-sm text-zinc-500">{t("sessions.view.empty")}</p>}
+          {loaded && items.length === 0 && <p className="text-sm text-zinc-500">{t(secretary ? "secretary.empty" : "sessions.view.empty")}</p>}
           {items.map((item) =>
             item.kind === "tools" ? (
               <ToolRun key={item.key} uses={item.uses} workingDirectory={agent.workingDirectory} running={agent.status === "running"} />
@@ -106,14 +118,14 @@ export function SessionView({ agent }: { agent: Agent }) {
               <MessageBubble
                 key={`m-${item.message.id}`}
                 message={item.message}
-                senderName={item.message.senderId === undefined ? undefined : agentsById.get(item.message.senderId)?.name}
+                senderName={senderName(item.message.senderId)}
               />
             ) : (
               <EventRow key={`e-${item.record.id}`} record={item.record} />
             ),
           )}
           {open.map((q) => (
-            <QuestionCard key={q.id} question={q} agent={agent} now={now} selected={false} showAgent={false} />
+            <QuestionCard key={q.id} question={q} agent={agentsById.get(q.agentId) ?? agent} now={now} selected={false} showAgent={q.agentId !== agent.id} />
           ))}
           <div ref={bottomRef} />
         </div>

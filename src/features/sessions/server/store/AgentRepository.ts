@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { Agent, AgentLink, AgentStatus, Worktree } from "@/features/sessions/model/Agent";
+import type { Agent, AgentLink, AgentOrigin, AgentStatus, Worktree } from "@/features/sessions/model/Agent";
 import { optionalString, toAgent } from "@/features/sessions/server/store/rows";
 
 /**
@@ -140,6 +140,36 @@ export class AgentRepository {
    */
   list(): Array<Agent> {
     return this.#db.prepare("SELECT * FROM agents ORDER BY created_at, rowid").all().map(toAgent);
+  }
+
+  /**
+   * ### withOrigin
+   *
+   * @returns The oldest agent mothership started for `origin`, or `undefined` when there is none.
+   */
+  withOrigin(origin: AgentOrigin): Agent | undefined {
+    const row = this.#db.prepare("SELECT * FROM agents WHERE origin = ? ORDER BY created_at, rowid LIMIT 1").get(origin);
+    return row === undefined ? undefined : toAgent(row);
+  }
+
+  /**
+   * ### startAfresh
+   *
+   * Forgets the agent's provider conversation, so its next turn starts a new
+   * one from the briefing, and applies the settings that turn should run
+   * with. Its messages and events are kept.
+   *
+   * @param settings - The backend, model, effort, and MCP servers from now on, and the briefing its next first turn gets.
+   * @returns The updated agent.
+   * @throws Error When the agent does not exist.
+   */
+  startAfresh(id: string, settings: Pick<Agent, "provider" | "model" | "effort" | "mcp"> & { briefing: string | undefined }): Agent {
+    const current = this.get(id);
+    if (current === undefined) throw new Error(`Unknown agent ${id}`);
+    this.#db
+      .prepare("UPDATE agents SET session_ref = NULL, provider = ?, model = ?, effort = ?, mcp = ?, briefing = ?, suggestion = NULL WHERE id = ?")
+      .run(settings.provider, settings.model ?? null, settings.effort ?? null, settings.mcp === undefined ? null : JSON.stringify(settings.mcp), settings.briefing ?? null, id);
+    return { ...current, sessionRef: undefined, provider: settings.provider, model: settings.model, effort: settings.effort, mcp: settings.mcp, suggestion: undefined };
   }
 
   /**

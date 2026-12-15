@@ -7,6 +7,7 @@ import { applySettingsPatch, parseSettingsText, updateSettings, type StoredSetti
 
 const saved: StoredSettings = {
   setupDone: true,
+  secretary: { askFirst: false },
   autoContinue: false,
   promptSuggestions: true,
   defaultFolder: "/work",

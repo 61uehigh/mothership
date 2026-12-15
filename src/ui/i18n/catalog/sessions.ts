@@ -137,6 +137,7 @@ export const sessionsEn = {
   "sessions.event.subagentFinished": "↳ Claude sub-agent finished; its report is in the agent graph",
   "sessions.event.importedForked": "Imported from {source}. Everything above is the earlier conversation; mothership continues a copy (fork), so the original session in {source} is unchanged.",
   "sessions.event.importedSameThread": "Imported from {source}. Everything above is the earlier conversation; mothership continues the same thread, so avoid using it in {source} at the same time.",
+  "sessions.event.freshStart": "New conversation · what is above is kept as history only",
   // Tool calls
   "sessions.tool.running": "Running",
   "sessions.tool.failed": "Failed",
@@ -157,6 +158,9 @@ export const sessionsEn = {
   "sessions.tool.lineCount": "{count} lines",
   "sessions.tool.inPath": "in {path}",
   "sessions.tool.spawnAgent": "Start sub-agent",
+  "sessions.tool.listTeams": "List teams",
+  "sessions.tool.assignToTeam": "Give a team work",
+  "sessions.tool.addTeamNote": "Add team note",
   "sessions.tool.messageAgent": "Message agent",
   "sessions.tool.askHuman": "Ask you",
   "sessions.tool.setStatus": "Set status",
@@ -291,7 +295,6 @@ export const sessionsEn = {
   // Agent graph
   "sessions.graph.empty": "No agents yet.",
   "sessions.graph.me": "You",
-  "sessions.graph.secretary": "Secretary",
   "sessions.graph.unknownGroup": "Removed team",
   "sessions.graph.groupWork.none": "No work",
   "sessions.graph.groupWork.one": "{count} piece of work",
@@ -509,6 +512,7 @@ export const sessionsKo: Record<keyof typeof sessionsEn, string> = {
   "sessions.event.subagentFinished": "↳ Claude 하위 에이전트 완료. 보고는 에이전트 그래프에 있습니다",
   "sessions.event.importedForked": "{source}에서 가져왔습니다. 위는 이전 대화입니다. mothership은 복사본(포크)을 이어 가므로 {source}의 원본 세션은 그대로입니다.",
   "sessions.event.importedSameThread": "{source}에서 가져왔습니다. 위는 이전 대화입니다. mothership이 같은 스레드를 이어 가므로, 그동안 {source}에서 쓰지 마세요.",
+  "sessions.event.freshStart": "새 대화 시작 · 위 내용은 기록으로만 남습니다",
   // Tool calls
   "sessions.tool.running": "실행 중",
   "sessions.tool.failed": "실패",
@@ -529,6 +533,9 @@ export const sessionsKo: Record<keyof typeof sessionsEn, string> = {
   "sessions.tool.lineCount": "{count}행",
   "sessions.tool.inPath": "{path}에서",
   "sessions.tool.spawnAgent": "하위 에이전트 시작",
+  "sessions.tool.listTeams": "팀 목록 보기",
+  "sessions.tool.assignToTeam": "팀에 업무 맡기기",
+  "sessions.tool.addTeamNote": "팀 메모 추가",
   "sessions.tool.messageAgent": "에이전트에 메시지",
   "sessions.tool.askHuman": "사용자에게 질문",
   "sessions.tool.setStatus": "상태 설정",
@@ -663,7 +670,6 @@ export const sessionsKo: Record<keyof typeof sessionsEn, string> = {
   // Agent graph
   "sessions.graph.empty": "아직 에이전트가 없습니다.",
   "sessions.graph.me": "나",
-  "sessions.graph.secretary": "비서",
   "sessions.graph.unknownGroup": "삭제된 팀",
   "sessions.graph.groupWork.none": "업무 없음",
   "sessions.graph.groupWork.one": "업무 {count}개",

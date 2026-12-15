@@ -72,7 +72,8 @@ export function SessionsPane() {
     const matches = (a: Agent) =>
       query === "" || [a.name, a.role, a.provider, a.model, a.worktree?.branch].some((v) => v?.toLowerCase().includes(query));
     // Leads are the agents at the top of their family; a lead's team is found by its name too.
-    const roots = live.filter((a) => leadOf(a, agents).id === a.id && a.teamId === undefined);
+    // The secretary has its own row above the teams.
+    const roots = live.filter((a) => leadOf(a, agents).id === a.id && a.teamId === undefined && a.origin !== "secretary");
     const byRepo = new Map<string, Array<Agent>>();
     for (const root of [...roots].sort((a, b) => b.lastActivityAt - a.lastActivityAt)) {
       const family = [root, ...teamOf(root, agents).map((m) => m.agent)];

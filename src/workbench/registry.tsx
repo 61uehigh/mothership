@@ -70,6 +70,8 @@ import type { Translate } from "@/ui/i18n/translate";
 import type { SectionId, Tab, TabKind } from "@/shell/tabs";
 import type { Agent } from "@/features/sessions/model/Agent";
 import { InsightsTab } from "@/features/insights/ui/InsightsTab";
+import { sessionName } from "@/features/sessions/ui/sessionName";
+import { SecretaryBoard } from "@/features/teams/ui/SecretaryBoard";
 import { DebugTab } from "@/features/feedback/ui/DebugTab";
 import { InboxPane } from "@/features/inbox/ui/InboxPane";
 import { KakaoTalkPane } from "@/features/kakaotalk/ui/KakaoTalkPane";
@@ -102,10 +104,15 @@ const basename = (path: string) => path.split(/[\\/]/).at(-1) ?? path;
 export const TABS: { [K in TabKind]: TabEntry<K> } = {
   session: {
     icon: Bot,
-    title: (tab, ctx) => agentOf(ctx, tab.agentId)?.name ?? ctx.t("tab.session"),
+    title: (tab, ctx) => {
+      const agent = agentOf(ctx, tab.agentId);
+      return agent === undefined ? ctx.t("tab.session") : sessionName(agent, ctx.t);
+    },
     render: (tab, ctx) => {
       const agent = agentOf(ctx, tab.agentId);
-      return agent === undefined ? missing(ctx.t("tab.sessionGone")) : <SessionView key={agent.id} agent={agent} />;
+      if (agent === undefined) return missing(ctx.t("tab.sessionGone"));
+      // The secretary's tab is its session with the teams it works through shown above the conversation.
+      return <SessionView key={agent.id} agent={agent} banner={agent.origin === "secretary" ? <SecretaryBoard /> : undefined} />;
     },
     side: (tab, ctx) => {
       const agent = agentOf(ctx, tab.agentId);

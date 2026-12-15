@@ -6,7 +6,7 @@ import { AgentStore } from "@/features/sessions/server/AgentStore";
 import { checkProviders } from "@/features/sessions/server/providerChecks";
 import { gmailAccountState, googleAccountState } from "@/features/settings/model/Settings";
 import { SettingsService } from "@/features/settings/server/SettingsService";
-import { readSettings, savedLead } from "@/features/settings/server/settingsFile";
+import { readSettings, savedLead, savedSecretary } from "@/features/settings/server/settingsFile";
 import { GoogleSignIn } from "@/features/settings/server/GoogleSignIn";
 import { TOOL_KINDS, type ToolKind } from "@/features/tools/model/Dashboard";
 import { loadDashboardConfig, type DashboardConfig } from "@/features/tools/server/DashboardConfig";
@@ -51,6 +51,7 @@ import { GmailService, gmailMailbox } from "@/features/gmail/server/GmailService
 import { demoMailbox } from "@/features/gmail/server/demoMailbox";
 import { TeamStore } from "@/features/teams/server/TeamStore";
 import { TeamsService } from "@/features/teams/server/TeamsService";
+import { SecretaryService } from "@/features/teams/server/SecretaryService";
 
 /**
  * Everything that holds state. Kept on `globalThis` because each route can
@@ -71,6 +72,7 @@ type LazyServices = {
   pool: McpClientPool;
   todos: TodoStore;
   teams: TeamStore;
+  secretary: SecretaryService;
   rateLimits: RateLimitGate;
   toolCalls: ToolCallLedger;
   googleSignIn: GoogleSignIn;
@@ -366,6 +368,44 @@ export function getTeams(): TeamsService {
         sender,
       ),
   });
+}
+
+/**
+ * ### getSecretary
+ *
+ * @returns The secretary: the one session you talk to, which hands your
+ *   requests to teams. It works in a folder of its own with no worktree, so
+ *   it has no shell, and may use every enabled MCP server.
+ */
+export function getSecretary(): SecretaryService {
+  return shared(
+    "secretary",
+    SecretaryService,
+    () =>
+      new SecretaryService({
+        folder: dataPath(".mothership", "secretary"),
+        settings: async () => savedSecretary(await readSettings()),
+        find: () => getRuntime().secretary(),
+        create: ({ name, lead, folder, briefing }) =>
+          getRuntime().createAgent({
+            name,
+            role: undefined,
+            provider: lead.provider,
+            model: lead.model,
+            effort: lead.effort,
+            parentId: undefined,
+            mcp: undefined,
+            initialMessage: undefined,
+            repo: folder,
+            worktree: false,
+            compareGroup: undefined,
+            origin: "secretary",
+            briefing,
+          }),
+        startAfresh: (agentId, { lead, briefing }) =>
+          getRuntime().startAfresh(agentId, { provider: lead.provider, model: lead.model, effort: lead.effort, mcp: undefined, briefing }),
+      }),
+  );
 }
 
 /**

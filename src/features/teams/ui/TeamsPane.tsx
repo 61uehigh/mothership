@@ -9,6 +9,7 @@ import { leadLabel } from "@/features/sessions/model/Lead";
 import { sessionsToContinue } from "@/features/sessions/model/Restart";
 import { assignRefusal } from "@/features/teams/model/Team";
 import { assignmentState, teamGroups, teamSummary, type TeamGroup, type TeamSummary } from "@/features/teams/model/teamWork";
+import { SecretaryRow } from "@/features/teams/ui/SecretaryRow";
 import { PaneHeader } from "@/shell/PaneHeader";
 import { openSettingsPage } from "@/shell/settingsPage";
 import { useShell } from "@/shell/shellContext";
@@ -47,7 +48,8 @@ function summaryText(t: Translate, { working, needsYou, total }: TeamSummary): s
 /**
  * ### TeamsPane
  *
- * Left sidebar list of your teams: each team, the work given to it (one lead
+ * Left sidebar list of your teams, under the secretary that hands them work
+ * ({@link SecretaryRow}): each team, the work given to it (one lead
  * session per piece of work, latest activity first), and under each lead the
  * sub-agents it created. A team's row sums its work up ("2 working · 1 needs
  * you") and its + starts new work for it. Sessions that belong to a team
@@ -206,6 +208,7 @@ export function TeamsPane() {
         </button>
       </PaneHeader>
       <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-3">
+        <SecretaryRow />
         {teams.error !== undefined && (
           <p role="alert" className="whitespace-pre-wrap px-2 py-1 text-xs text-red-600 dark:text-red-400">
             {teams.error}

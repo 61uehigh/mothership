@@ -244,6 +244,8 @@ export type SettingsView = {
   };
   /** Who leads new sessions: your choice, else Claude. */
   lead: LeadChoice;
+  /** The secretary: what runs it (applies from its next new conversation) and whether it asks you before handing work to a team. */
+  secretary: { lead: LeadChoice; askFirst: boolean };
   /** Sessions stopped by an app restart continue on their own when mothership starts again. */
   autoContinue: boolean;
   /** Agents suggest your next prompt after a turn, shown in the reply box. */
@@ -388,6 +390,8 @@ export const settingsPatchSchema = z.object({
   defaultFolder: z.string().optional(),
   /** Who leads new sessions from now on. */
   lead: leadChoiceSchema.optional(),
+  /** The secretary's backend and model (from its next new conversation), and whether it asks before handing work to a team. */
+  secretary: z.object({ lead: leadChoiceSchema.optional(), askFirst: z.boolean().optional() }).optional(),
   autoContinue: z.boolean().optional(),
   promptSuggestions: z.boolean().optional(),
   /** Rules to change; the rest are kept. */
