@@ -100,6 +100,16 @@
 - Sessions without a worktree have no shell at all: Bash is removed from Claude's tools (for its sub-agents too), since Claude Code otherwise still ran commands it judged read-only.
 - **Surviving restarts**: when mothership quits, is updated, or restarts mid-turn, the sessions that were working show "Stopped by restart" (not Failed, not "exit code 143") with a Continue button that resumes the conversation (Claude resume, Codex `resumeThread`) with a note that the turn was cut off; continuing a lead continues its stopped sub-agents, whose results still report back. Settings → Agents can continue them automatically on start (off by default). `pnpm app:install` waits for working sessions before replacing the app (`--force` stops them), and ⌘Q asks "N sessions are working. Quit anyway?".
 
+## Phase 10: Teams (done)
+The first of four phases in `docs/TEAMS.md` (teams, the secretary, team screens, a Gemini adapter).
+- **A team is settings plus notes, not an agent**: a name, a one-paragraph charter, a folder, a lead (provider, model, effort), the MCP servers its agents may use, whether each piece of work gets its own worktree, Allow git, and notes. Teams are kept in `.mothership/teams.json`. Nothing keeps running for a team, so it costs nothing while it has no work.
+- **Each piece of work is a new lead session** started from the team's settings. The lead's first-turn briefing carries the team's charter and notes, so what one piece of work learned reaches the next through the notes, not through a long conversation. Sub-agents get nothing team-specific; they belong to a team through their lead.
+- **Settings → Workspace → Teams**: create, edit, archive, and restore teams; the folder and lead pickers are the ones the New session dialog uses, and a team's notes are edited here, one line each. An archived team keeps its sessions and takes no new work.
+- **New session → Team** (shown once you have a team): picking one fills in the folder, lead, worktree, and Allow git, which you can still change for this piece of work, and starts the session as that team's work. The MCP servers always come from the team.
+- **Teams section** in the sidebar (above Sessions by default): team → pieces of work → sub-agents, with a summary on each team's row ("2 working, 1 needs you") and + to give it work. Sessions lists the sessions that belong to no team; archived work of any kind is restored or deleted from Sessions' Archived group.
+- **Underneath**: `features/teams` holds the model (`Team`, `teamBriefing`, and the pure functions that derive a team's work and summary from the session list), `TeamStore`, and `TeamsService` (create, update, archive, give a team work), which starts sessions through a function the composition root passes in. Sessions know nothing about teams: a session carries a `teamId` and an optional briefing from whoever created it (`agents.team_id`, `agents.briefing`; an existing database gains both columns when it opens). `POST /api/teams/:id/assignments` gives a team work and refuses an archived or paused team.
+- **Not built yet**: the secretary and its tools (`list_teams`, `assign_to_team`, `add_team_note`), a team tab with usage and a pause control (`paused` is stored and enforced, with no switch on screen), teams in the agent graph, and deleting a team for good.
+
 ## Keyboard shortcuts
 
 ### Principles
