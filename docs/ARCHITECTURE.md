@@ -20,6 +20,7 @@ src/
     inbox/        what needs you from every source, sorted by your rules and a daily Claude review
     meetings/     Claude's summaries of meeting notes from the Nuclino collections you choose
     todos/        your to-do list by day (.mothership/todos.json) and the Daily tab: plan, carry-over, what you did, standup
+    teams/        standing teams (.mothership/teams.json): a folder, a lead, and notes; each piece of work is a new lead session, listed in the Teams section
     youtube-music/ your YouTube playlists and liked songs (Data API, your Google sign-in) and the mini player that plays them
     gmail/        your Gmail inbox, read-only (Gmail API, signed in with Google Calendar's OAuth client), the mail tab, and unread mail for the Inbox
     insights/     your own use of the app: features, entry paths, active time
