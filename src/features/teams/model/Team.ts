@@ -57,13 +57,17 @@ export type Team = {
   name: string;
   /** What the team is responsible for, in a paragraph; part of every lead's first briefing. */
   charter: string;
-  /** The folder its leads work in (an absolute path). */
-  folder: string;
+  /**
+   * The folder its leads work in (an absolute path). `undefined` for a team
+   * that works wherever its work is, e.g. a code review or design team: each
+   * piece of work then names its folder, or starts in your default folder.
+   */
+  folder: string | undefined;
   /** The backend, model, and effort of its leads. */
   lead: LeadChoice;
   /** MCP servers its agents may use; `undefined` means all enabled servers. */
   mcp: Array<string> | undefined;
-  /** Each piece of work gets its own git worktree of `folder`. */
+  /** Each piece of work gets its own git worktree of the folder it works in. */
   worktree: boolean;
   /** Its leads may run `git` (see `Agent.allowGit`). */
   allowGit: boolean;
@@ -90,7 +94,7 @@ export const teamSchema: z.ZodType<Team> = z
     id: z.string().min(1),
     name: z.string().min(1),
     charter: z.string().default(""),
-    folder: z.string().min(1),
+    folder: z.string().min(1).optional(),
     lead: leadChoiceSchema,
     mcp: z.array(z.string()).optional(),
     worktree: z.boolean().default(false),
@@ -103,24 +107,26 @@ export const teamSchema: z.ZodType<Team> = z
   .transform((team) => ({
     ...team,
     lead: { provider: team.lead.provider, model: team.lead.model, effort: team.lead.effort },
+    folder: team.folder,
     mcp: team.mcp,
     archivedAt: team.archivedAt,
   }));
 
 const name = z.string().trim().min(1, "Give the team a name").max(TEAM_NAME_MAX);
 const charter = z.string().trim().max(TEAM_CHARTER_MAX, `A charter can be at most ${TEAM_CHARTER_MAX} characters`);
-const folder = z.string().trim().min(1, "Choose the folder the team works in");
+const folder = z.string().trim().min(1);
 const lead = leadChoiceSchema.transform((choice): LeadChoice => ({ provider: choice.provider, model: choice.model, effort: choice.effort }));
 
 /**
  * ### newTeamSchema
  *
- * Body of `POST /api/teams`. `mcp` left out (or `null`) means every enabled server.
+ * Body of `POST /api/teams`. `folder` left out makes a team with no folder
+ * of its own; `mcp` left out (or `null`) means every enabled server.
  */
 export const newTeamSchema = z.object({
   name,
   charter: charter.default(""),
-  folder,
+  folder: folder.optional(),
   lead,
   mcp: z.array(z.string()).nullish(),
   worktree: z.boolean().default(false),
@@ -138,7 +144,8 @@ export type NewTeam = z.infer<typeof newTeamSchema>;
  * ### teamChangeSchema
  *
  * Body of `PATCH /api/teams/[id]`: only the fields it names change.
- * `mcp: null` goes back to every enabled server. `notes` replaces the whole
+ * `folder: null` takes the team's folder away and `mcp: null` goes back to
+ * every enabled server. `notes` replaces the whole
  * list: an entry with the `id` of a note the team has keeps that note's age,
  * any other entry is a new note, and notes left out are deleted.
  * `archived` archives the team or brings it back.
@@ -147,7 +154,7 @@ export const teamChangeSchema = z
   .object({
     name,
     charter,
-    folder,
+    folder: folder.nullable(),
     lead,
     mcp: z.array(z.string()).nullable(),
     worktree: z.boolean(),
